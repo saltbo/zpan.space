@@ -1,5 +1,5 @@
 export type LicenseEdition = 'pro' | 'business';
-export type BillingPeriod = 'month' | 'year';
+export type BillingPeriod = 'one_time' | 'month';
 
 export interface LicenseOffer {
 	sku: string;
@@ -7,7 +7,6 @@ export interface LicenseOffer {
 	currency: string;
 	billingPeriod: BillingPeriod;
 	amountMinor: number;
-	checkoutUrl: string;
 }
 
 export interface LicenseQuoteCatalog {
@@ -20,10 +19,8 @@ const mockCatalog: LicenseQuoteCatalog = {
 	version: 'mock-1',
 	updatedAt: '2026-07-22T00:00:00.000Z',
 	offers: [
-		{ sku: 'pro-usd-month', edition: 'pro', currency: 'USD', billingPeriod: 'month', amountMinor: 900, checkoutUrl: 'https://cloud.zpan.space/r/8RNHB1' },
-		{ sku: 'pro-usd-year', edition: 'pro', currency: 'USD', billingPeriod: 'year', amountMinor: 9000, checkoutUrl: 'https://cloud.zpan.space/r/8RNHB1' },
-		{ sku: 'business-usd-month', edition: 'business', currency: 'USD', billingPeriod: 'month', amountMinor: 2900, checkoutUrl: 'https://cloud.zpan.space/r/8RNHB1' },
-		{ sku: 'business-usd-year', edition: 'business', currency: 'USD', billingPeriod: 'year', amountMinor: 29000, checkoutUrl: 'https://cloud.zpan.space/r/8RNHB1' },
+		{ sku: 'zpan_pro_license_usd', edition: 'pro', currency: 'USD', billingPeriod: 'one_time', amountMinor: 9900 },
+		{ sku: 'zpan_business_license_monthly_usd', edition: 'business', currency: 'USD', billingPeriod: 'month', amountMinor: 2900 },
 	],
 };
 
@@ -41,11 +38,10 @@ function parseCatalog(value: unknown): LicenseQuoteCatalog {
 			|| typeof offer.sku !== 'string'
 			|| (offer.edition !== 'pro' && offer.edition !== 'business')
 			|| typeof offer.currency !== 'string'
-			|| (offer.billingPeriod !== 'month' && offer.billingPeriod !== 'year')
+			|| (offer.billingPeriod !== 'one_time' && offer.billingPeriod !== 'month')
 			|| typeof offer.amountMinor !== 'number'
 			|| !Number.isInteger(offer.amountMinor)
-			|| offer.amountMinor <= 0
-			|| typeof offer.checkoutUrl !== 'string') {
+			|| offer.amountMinor <= 0) {
 			throw new Error(`The ZPan Cloud pricing response has an invalid offer at index ${index}.`);
 		}
 
@@ -55,30 +51,21 @@ function parseCatalog(value: unknown): LicenseQuoteCatalog {
 			currency: offer.currency.toUpperCase(),
 			billingPeriod: offer.billingPeriod,
 			amountMinor: offer.amountMinor,
-			checkoutUrl: offer.checkoutUrl,
 		};
 	});
 
 	const uniqueSkus = new Set(offers.map((offer) => offer.sku));
 	if (offers.length === 0) throw new Error('The ZPan Cloud pricing response contains no offers.');
 	if (uniqueSkus.size !== offers.length) throw new Error('The ZPan Cloud pricing response contains duplicate SKUs.');
-	for (const offer of offers) {
-		try {
-			const url = new URL(offer.checkoutUrl);
-			if (url.protocol !== 'https:') throw new Error();
-		} catch {
-			throw new Error(`The ZPan Cloud pricing response contains an invalid checkout URL for ${offer.sku}.`);
-		}
-	}
-
-	const currencies = [...new Set(offers.map((offer) => offer.currency))];
-	for (const currency of currencies) {
-		for (const edition of ['pro', 'business'] as const) {
-			for (const billingPeriod of ['month', 'year'] as const) {
-				if (!offers.some((offer) => offer.currency === currency && offer.edition === edition && offer.billingPeriod === billingPeriod)) {
-					throw new Error(`The ZPan Cloud pricing response is missing ${edition}/${currency}/${billingPeriod}.`);
-				}
-			}
+	const expectedOffers = [
+		{ edition: 'pro', billingPeriod: 'one_time' },
+		{ edition: 'business', billingPeriod: 'month' },
+	] as const;
+	for (const expected of expectedOffers) {
+		if (!offers.some((offer) => offer.currency === 'USD'
+			&& offer.edition === expected.edition
+			&& offer.billingPeriod === expected.billingPeriod)) {
+			throw new Error(`The ZPan Cloud pricing response is missing ${expected.edition}/USD/${expected.billingPeriod}.`);
 		}
 	}
 
@@ -86,7 +73,7 @@ function parseCatalog(value: unknown): LicenseQuoteCatalog {
 }
 
 export async function getLicenseQuoteCatalog(): Promise<{ catalog: LicenseQuoteCatalog; isMock: boolean }> {
-	const source = import.meta.env.PRICING_SOURCE ?? 'mock';
+	const source = import.meta.env.PRICING_SOURCE ?? 'cloud';
 	if (source === 'mock') return { catalog: parseCatalog(mockCatalog), isMock: true };
 	if (source !== 'cloud') throw new Error(`Unsupported PRICING_SOURCE: ${source}`);
 

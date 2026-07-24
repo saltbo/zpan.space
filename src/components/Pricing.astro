@@ -8,7 +8,8 @@ const zh = locale === 'zh-cn';
 const prefix = zh ? '/zh-cn' : '';
 const { catalog, isMock } = await getLicenseQuoteCatalog();
 const offers = catalog.offers.filter((offer) => offer.currency === 'USD');
-if (offers.length !== 4) throw new Error('The ZPan Cloud pricing catalog must provide monthly and yearly USD offers for Pro and Business.');
+if (offers.length !== 2) throw new Error('The ZPan Cloud pricing catalog must provide the Pro and Business USD license offers.');
+const purchaseUrl = 'https://cloud.zpan.space/r/8RNHB1';
 const formatPrice = (amountMinor: number) => {
 	const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 	return formatter.format(amountMinor / 100);
@@ -87,31 +88,25 @@ const schemas = [{
 		</ol>
 	</section>
 
-	<section class="pricing-options section-shell" aria-labelledby="pricing-options-title" data-pricing-root>
+	<section class="pricing-options section-shell" aria-labelledby="pricing-options-title">
 		<div class="pricing-options-head">
 			<div><p class="eyebrow"><span></span>{zh ? '报价' : 'Quotes'}</p><h2 id="pricing-options-title">{zh ? '透明的许可证价格' : 'Transparent License Pricing'}</h2></div>
-			<div class="pricing-controls" aria-label={zh ? '报价显示选项' : 'Pricing display options'}>
-				<div class="segmented-control" role="group" aria-label={zh ? '计费周期' : 'Billing period'}>
-					<button type="button" data-price-filter="billing" data-value="month" aria-pressed="false">{zh ? '月付' : 'Monthly'}</button>
-					<button type="button" data-price-filter="billing" data-value="year" aria-pressed="true">{zh ? '年付' : 'Yearly'}</button>
-				</div>
-			</div>
 		</div>
-		{isMock && <p class="mock-notice" role="status">{zh ? '示例价格 · ZPan Cloud 公开报价接口上线后将自动替换' : 'Example prices · Replaced automatically when the public ZPan Cloud pricing API launches'}</p>}
+		{isMock && <p class="mock-notice" role="status">{zh ? '本地示例价格 · 生产环境从 ZPan Cloud 读取实时目录' : 'Local example prices · Production reads the live ZPan Cloud catalog'}</p>}
 
 		<div class="tier-grid">{tiers.map((tier) => {
 			const tierOffers = tier.id === 'community' ? [] : offers.filter((offer) => offer.edition === tier.id);
-			return <article class:list={['tier-card', { featured: tier.featured }]} data-tier={tier.id}>
+			return <article class:list={['tier-card', { featured: tier.featured }]}>
 				<span class="tier-label">{tier.label}</span>
 				<h3>{tier.name}</h3>
 				<p class="tier-summary">{tier.summary}</p>
 				<div class="price-slot">
 					{tier.id === 'community'
-						? <div class="price-option" data-price-option data-billing="month" data-free-price><strong>{formatPrice(0)}</strong><span>{zh ? '永久' : 'forever'}</span></div>
-						: tierOffers.map((offer) => <div class="price-option" data-price-option data-billing={offer.billingPeriod} data-checkout={offer.checkoutUrl} hidden={offer.billingPeriod !== 'year'}><strong>{formatPrice(offer.amountMinor)}</strong><span>/{offer.billingPeriod === 'year' ? (zh ? '年' : 'year') : (zh ? '月' : 'month')}</span></div>)}
+						? <div class="price-option"><strong>{formatPrice(0)}</strong><span>{zh ? '永久免费' : 'forever'}</span></div>
+						: tierOffers.map((offer) => <div class="price-option"><strong>{formatPrice(offer.amountMinor)}</strong><span>{offer.billingPeriod === 'one_time' ? (zh ? '一次购买，永久使用' : 'one-time, perpetual') : (zh ? '/月' : '/month')}</span></div>)}
 				</div>
 				<ul>{tier.features.map((feature) => <li>{feature}</li>)}</ul>
-				<a class:list={['button', tier.featured ? 'primary' : 'secondary']} data-purchase-link={tier.id !== 'community' ? '' : undefined} href={tier.id === 'community' ? `${prefix}/docs/getting-started/quick-start/` : tierOffers.find((offer) => offer.billingPeriod === 'year')?.checkoutUrl} target={tier.id === 'community' ? undefined : '_blank'} rel={tier.id === 'community' ? undefined : 'noopener noreferrer'}>{tier.action} <span aria-hidden="true">{tier.id === 'community' ? '→' : '↗'}</span></a>
+				<a class:list={['button', tier.featured ? 'primary' : 'secondary']} href={tier.id === 'community' ? `${prefix}/docs/getting-started/quick-start/` : purchaseUrl} target={tier.id === 'community' ? undefined : '_blank'} rel={tier.id === 'community' ? undefined : 'noopener noreferrer'}>{tier.action} <span aria-hidden="true">{tier.id === 'community' ? '→' : '↗'}</span></a>
 			</article>;
 		})}</div>
 		<p class="pricing-footnote">{zh ? '所有价格均以美元（USD）显示。金额为许可证报价，不包含税费、对象存储和基础设施成本；最终结算信息以 ZPan Cloud 为准。' : 'All prices are shown in USD. License prices exclude taxes, object storage, and infrastructure; ZPan Cloud shows the final billing terms.'}</p>
@@ -138,43 +133,3 @@ const schemas = [{
 
 	<section class="final-cta section-shell pricing-final"><p class="eyebrow"><span></span>{zh ? '先验证，再升级' : 'Evaluate First'}</p><h2>{zh ? '从完整免费的 Community 开始。' : 'Start With the Complete, Free Community Edition.'}</h2><p>{zh ? '用真实文件跑通部署、上传和分享，再为确实需要的运营能力购买许可证。' : 'Run deployment, upload, and sharing with real files before paying for the controls you actually need.'}</p><div class="hero-actions"><a class="button primary" href={`${prefix}/docs/getting-started/quick-start/`}>{zh ? '开始自托管' : 'Start Self-hosting'} <span aria-hidden="true">→</span></a><a class="button secondary" href="https://drive.zpan.space/sign-up" target="_blank" rel="noopener noreferrer">{zh ? '直接使用云盘' : 'Use the Hosted Drive'} <span aria-hidden="true">↗</span></a></div></section>
 </MarketingLayout>
-
-<script>
-	const root = document.querySelector('[data-pricing-root]');
-	if (root instanceof HTMLElement) {
-		const params = new URLSearchParams(window.location.search);
-		let billing = params.get('billing') === 'month' ? 'month' : 'year';
-
-		const update = () => {
-			root.querySelectorAll('[data-price-filter]').forEach((element) => {
-				if (!(element instanceof HTMLButtonElement)) return;
-				const selected = element.dataset.value === billing;
-				element.setAttribute('aria-pressed', String(selected));
-			});
-
-			root.querySelectorAll('[data-tier]').forEach((tier) => {
-				tier.querySelectorAll('[data-price-option]').forEach((element) => {
-					if (!(element instanceof HTMLElement)) return;
-					const selected = element.hasAttribute('data-free-price') || element.dataset.billing === billing;
-					element.hidden = !selected;
-				});
-				const selectedOption = [...tier.querySelectorAll('[data-price-option]')].find((element) => element instanceof HTMLElement && !element.hidden);
-				const link = tier.querySelector('[data-purchase-link]');
-				if (link instanceof HTMLAnchorElement && selectedOption instanceof HTMLElement && selectedOption.dataset.checkout) link.href = selectedOption.dataset.checkout;
-			});
-
-			const nextParams = new URLSearchParams(window.location.search);
-			nextParams.delete('currency');
-			nextParams.set('billing', billing);
-			window.history.replaceState({}, '', `${window.location.pathname}?${nextParams}`);
-		};
-
-		root.querySelectorAll('[data-price-filter]').forEach((element) => element.addEventListener('click', () => {
-			if (!(element instanceof HTMLButtonElement)) return;
-			if (element.dataset.priceFilter === 'billing') billing = element.dataset.value ?? 'year';
-			update();
-		}));
-
-		update();
-	}
-</script>
