@@ -20,10 +20,10 @@ const mockCatalog: LicenseQuoteCatalog = {
 	version: 'mock-1',
 	updatedAt: '2026-07-22T00:00:00.000Z',
 	offers: [
-		{ sku: 'pro-usd-month', edition: 'pro', currency: 'USD', billingPeriod: 'month', amountMinor: 900, checkoutUrl: 'https://cloud.zpan.space' },
-		{ sku: 'pro-usd-year', edition: 'pro', currency: 'USD', billingPeriod: 'year', amountMinor: 9000, checkoutUrl: 'https://cloud.zpan.space' },
-		{ sku: 'business-usd-month', edition: 'business', currency: 'USD', billingPeriod: 'month', amountMinor: 2900, checkoutUrl: 'https://cloud.zpan.space' },
-		{ sku: 'business-usd-year', edition: 'business', currency: 'USD', billingPeriod: 'year', amountMinor: 29000, checkoutUrl: 'https://cloud.zpan.space' },
+		{ sku: 'pro-usd-month', edition: 'pro', currency: 'USD', billingPeriod: 'month', amountMinor: 900, checkoutUrl: 'https://cloud.zpan.space/r/8RNHB1' },
+		{ sku: 'pro-usd-year', edition: 'pro', currency: 'USD', billingPeriod: 'year', amountMinor: 9000, checkoutUrl: 'https://cloud.zpan.space/r/8RNHB1' },
+		{ sku: 'business-usd-month', edition: 'business', currency: 'USD', billingPeriod: 'month', amountMinor: 2900, checkoutUrl: 'https://cloud.zpan.space/r/8RNHB1' },
+		{ sku: 'business-usd-year', edition: 'business', currency: 'USD', billingPeriod: 'year', amountMinor: 29000, checkoutUrl: 'https://cloud.zpan.space/r/8RNHB1' },
 	],
 };
 

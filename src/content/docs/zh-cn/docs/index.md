@@ -65,6 +65,6 @@ ZPan 并不打算成为实时文档协作套件、通用云盘聚合器，也不
 
 ## 开始使用
 
-不想维护基础设施，可以直接打开[官方托管版 ZPan Drive](https://drive.zpan.space)。希望自己掌控域名、数据和配置，可以将 ZPan 部署到七个受支持的平台之一；自托管实例所需的 Pro 与 Business 授权可以在 [ZPan Cloud](https://cloud.zpan.space) 购买和管理。
+不想维护基础设施，可以直接打开[官方托管版 ZPan Drive](https://drive.zpan.space)。希望自己掌控域名、数据和配置，可以将 ZPan 部署到七个受支持的平台之一；自托管实例所需的 Pro 与 Business 授权可以在 [ZPan Cloud](https://cloud.zpan.space/r/8RNHB1) 购买和管理。
 
 第一次接触对象存储时，建议先阅读[核心概念](/zh-cn/docs/getting-started/core-concepts/)。准备正式部署时，依次完成[部署前准备](/zh-cn/docs/getting-started/prerequisites/)和对应平台的部署文档；只想本地体验，可以直接使用[快速开始](/zh-cn/docs/getting-started/quick-start/)。
