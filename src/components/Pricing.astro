@@ -41,9 +41,28 @@ const comparisonGroups = zh ? [
 	{ title: 'Operations', rows: [['Open registration and anti-abuse', '—', '✓', '✓'], ['Branding and white label', '—', '✓', '✓'], ['Audit logs and higher limits', '—', '✓', '✓']] },
 	{ title: 'Commerce', rows: [['Quota products and gift cards', '—', '—', '✓'], ['Credits and balances', '—', '—', '✓'], ['In-app announcements', '—', '—', '✓']] },
 ];
+const faqItems = zh ? [
+	{ question: 'Community 会一直免费吗？', answer: '会。Community 以 AGPL-3.0 发布，核心文件、图床、分享和 WebDAV 能力可自行部署。' },
+	{ question: '许可证会托管我的文件吗？', answer: '不会。许可证只解锁运营能力。应用、数据库、S3 凭据和文件仍在你选择的基础设施中。' },
+	{ question: '可以先试用再购买吗？', answer: '可以。先部署 Community 验证文件工作流；确定需要公开运营、品牌或商业能力时再升级。' },
+	{ question: '可以从 Pro 升级到 Business 吗？', answer: '可以。许可证由 ZPan Cloud 管理，升级不会移动自托管文件或改变存储位置。' },
+] : [
+	{ question: 'Will Community remain free?', answer: 'Yes. Community is released under AGPL-3.0 and keeps core file, image hosting, sharing, and WebDAV workflows self-hostable.' },
+	{ question: 'Does a license host my files?', answer: 'No. A license unlocks operational controls. Your app, database, S3 credentials, and files stay on your infrastructure.' },
+	{ question: 'Can I evaluate before buying?', answer: 'Yes. Deploy Community and validate your file workflow, then upgrade when you need public operations, branding, or commerce.' },
+	{ question: 'Can I upgrade from Pro to Business?', answer: 'Yes. ZPan Cloud manages the license; upgrading does not move self-hosted files or change their storage location.' },
+];
+const schemas = [{
+	'@type': 'FAQPage',
+	mainEntity: faqItems.map((item) => ({
+		'@type': 'Question',
+		name: item.question,
+		acceptedAnswer: { '@type': 'Answer', text: item.answer },
+	})),
+}];
 ---
 
-<MarketingLayout title={zh ? '价格 — ZPan' : 'Pricing — ZPan'} description={zh ? '比较 ZPan Community、Pro 和 Business 自托管版本与许可证价格。' : 'Compare ZPan Community, Pro, and Business self-hosted editions and license pricing.'} locale={locale}>
+<MarketingLayout title={zh ? 'ZPan 自托管云盘价格：Community、Pro 与 Business' : 'ZPan self-hosted cloud drive pricing: Community, Pro, and Business'} description={zh ? '比较 ZPan Community、Pro 和 Business 自托管版本与许可证价格。' : 'Compare ZPan Community, Pro, and Business self-hosted editions and license pricing.'} locale={locale} schemas={schemas}>
 	<section class="pricing-hero section-shell">
 		<p class="eyebrow"><span></span>{zh ? '自托管 ZPan' : 'Self-host ZPan'}</p>
 		<h1>{(zh ? ['把 ZPan 运行在', '自己的基础设施上。'] : ['Run ZPan on your', 'own infrastructure.']).map((line) => <span class="heading-line">{line}</span>)}</h1>
@@ -113,10 +132,7 @@ const comparisonGroups = zh ? [
 	<section class="faq section-shell">
 		<h2>{zh ? '购买前常见问题' : 'Questions Before You Buy'}</h2>
 		<div class="faq-grid">
-			<article><h3>{zh ? 'Community 会一直免费吗？' : 'Will Community Remain Free?'}</h3><p>{zh ? '会。Community 以 AGPL-3.0 发布，核心文件、图床、分享和 WebDAV 能力可自行部署。' : 'Yes. Community is released under AGPL-3.0 and keeps core file, image hosting, sharing, and WebDAV workflows self-hostable.'}</p></article>
-			<article><h3>{zh ? '许可证会托管我的文件吗？' : 'Does a License Host My Files?'}</h3><p>{zh ? '不会。许可证只解锁运营能力。应用、数据库、S3 凭据和文件仍在你选择的基础设施中。' : 'No. A license unlocks operational controls. Your app, database, S3 credentials, and files stay on your infrastructure.'}</p></article>
-			<article><h3>{zh ? '可以先试用再购买吗？' : 'Can I Evaluate Before Buying?'}</h3><p>{zh ? '可以。先部署 Community 验证文件工作流；确定需要公开运营、品牌或商业能力时再升级。' : 'Yes. Deploy Community and validate your file workflow, then upgrade when you need public operations, branding, or commerce.'}</p></article>
-			<article><h3>{zh ? '可以从 Pro 升级到 Business 吗？' : 'Can I Upgrade From Pro to Business?'}</h3><p>{zh ? '可以。许可证由 ZPan Cloud 管理，升级不会移动自托管文件或改变存储位置。' : 'Yes. ZPan Cloud manages the license; upgrading does not move self-hosted files or change their storage location.'}</p></article>
+			{faqItems.map((item) => <article><h3>{item.question}</h3><p>{item.answer}</p></article>)}
 		</div>
 	</section>
 

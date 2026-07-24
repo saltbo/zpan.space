@@ -8,9 +8,20 @@ interface Props {
 	type?: 'website' | 'article';
 	headline?: string;
 	publishedAt?: Date;
+	updatedAt?: Date;
+	schemas?: Record<string, unknown>[];
 }
 
-const { title, description, locale = 'en', type = 'website', headline, publishedAt } = Astro.props;
+const {
+	title,
+	description,
+	locale = 'en',
+	type = 'website',
+	headline,
+	publishedAt,
+	updatedAt,
+	schemas = [],
+} = Astro.props;
 const prefix = locale === 'zh-cn' ? '/zh-cn' : '';
 const site = Astro.site ?? new URL(Astro.url.origin);
 const englishPath = locale === 'zh-cn' ? Astro.url.pathname.replace(/^\/zh-cn/, '') || '/' : Astro.url.pathname;
@@ -19,17 +30,52 @@ const englishUrl = new URL(englishPath, site);
 const chineseUrl = new URL(chinesePath, site);
 const alternate = locale === 'zh-cn' ? englishUrl.pathname : chineseUrl.pathname;
 const canonical = locale === 'zh-cn' ? chineseUrl : englishUrl;
-const image = new URL('/logo.png', site);
+const image = new URL(locale === 'zh-cn' ? '/og-image-zh.png' : '/og-image.png', site);
+const logo = new URL('/logo.png', site);
 const pricingLabel = locale === 'zh-cn' ? '价格' : 'Pricing';
+const solutionsLabel = locale === 'zh-cn' ? '方案' : 'Solutions';
+const solutionPaths = [
+	`${prefix}/cloud-drive/`,
+	`${prefix}/self-hosted-cloud-drive/`,
+	`${prefix}/s3-file-manager/`,
+	`${prefix}/webdav-cloud-drive/`,
+	`${prefix}/image-hosting/`,
+	`${prefix}/cloudflare-r2-file-manager/`,
+	`${prefix}/self-hosted-cloud-drive-comparison/`,
+];
+const isSolution = solutionPaths.includes(Astro.url.pathname);
 const organization = {
 	'@type': 'Organization',
 	'@id': new URL('/#organization', site).href,
 	name: 'ZPan',
 	url: new URL('/', site).href,
-	logo: image.href,
+	logo: logo.href,
 	sameAs: ['https://github.com/saltbo/zpan', 'https://opencollective.com/zpan'],
 };
-const structuredData = Astro.url.pathname === '/' ? {
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/zh-cn/';
+const software = {
+	'@type': 'SoftwareApplication',
+	'@id': new URL('/#software', site).href,
+	name: 'ZPan',
+	applicationCategory: 'UtilitiesApplication',
+	operatingSystem: 'Web',
+	description: locale === 'zh-cn'
+		? '开源、S3 原生的云盘与文件管理平台，支持托管使用或部署到自己的基础设施。'
+		: 'An open-source, S3-native cloud drive and file management platform, available hosted or self-hosted.',
+	url: canonical.href,
+	image: image.href,
+	softwareHelp: new URL(`${prefix}/docs/`, site).href,
+	license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+	offers: {
+		'@type': 'Offer',
+		price: '0',
+		priceCurrency: 'USD',
+		category: 'Community edition',
+		url: new URL(`${prefix}/pricing/`, site).href,
+	},
+	publisher: { '@id': organization['@id'] },
+};
+const structuredData = isHome ? {
 	'@context': 'https://schema.org',
 	'@graph': [
 		organization,
@@ -41,17 +87,30 @@ const structuredData = Astro.url.pathname === '/' ? {
 			url: new URL('/', site).href,
 			publisher: { '@id': organization['@id'] },
 		},
+		software,
+		...schemas,
 	],
 } : type === 'article' ? {
 	'@context': 'https://schema.org',
-	'@type': 'BlogPosting',
-	headline: headline ?? title,
-	description,
-	datePublished: publishedAt?.toISOString(),
-	inLanguage: locale === 'zh-cn' ? 'zh-CN' : 'en',
-	mainEntityOfPage: canonical.href,
-	author: { '@id': organization['@id'] },
-	publisher: organization,
+	'@graph': [
+		organization,
+		{
+			'@type': 'BlogPosting',
+			headline: headline ?? title,
+			description,
+			image: image.href,
+			datePublished: publishedAt?.toISOString(),
+			dateModified: (updatedAt ?? publishedAt)?.toISOString(),
+			inLanguage: locale === 'zh-cn' ? 'zh-CN' : 'en',
+			mainEntityOfPage: canonical.href,
+			author: { '@id': organization['@id'] },
+			publisher: { '@id': organization['@id'] },
+		},
+		...schemas,
+	],
+} : schemas.length > 0 ? {
+	'@context': 'https://schema.org',
+	'@graph': [organization, ...schemas],
 } : undefined;
 const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\u003c') : undefined;
 ---
@@ -67,6 +126,7 @@ const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\
 		<link rel="canonical" href={canonical} />
 		<link rel="icon" type="image/png" href="/favicon.png" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="alternate" type="application/rss+xml" title="ZPan Blog" href={`${prefix}/rss.xml`} />
 		<link rel="alternate" hreflang="en" href={englishUrl} />
 		<link rel="alternate" hreflang="zh-CN" href={chineseUrl} />
 		<link rel="alternate" hreflang="x-default" href={englishUrl} />
@@ -79,11 +139,11 @@ const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\
 		<meta property="og:locale:alternate" content={locale === 'zh-cn' ? 'en_US' : 'zh_CN'} />
 		<meta property="og:image" content={image} />
 		<meta property="og:image:type" content="image/png" />
-		<meta property="og:image:width" content="1024" />
-		<meta property="og:image:height" content="1024" />
-		<meta property="og:image:alt" content="ZPan" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={locale === 'zh-cn' ? 'ZPan 开源、S3 原生云盘' : 'ZPan open-source, S3-native cloud drive'} />
 		{publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
-		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={image} />
@@ -102,6 +162,7 @@ const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\
 						<span>ZPan</span>
 					</a>
 					<nav class="desktop-primary-nav" aria-label="Main navigation">
+						<a href={`${prefix}/cloud-drive/`} aria-current={isSolution ? 'page' : undefined}>{solutionsLabel}</a>
 						<a href={`${prefix}/pricing/`} aria-current={Astro.url.pathname.startsWith(`${prefix}/pricing/`) ? 'page' : undefined}>{pricingLabel}</a>
 						<a href={`${prefix}/docs/`} aria-current={Astro.url.pathname.startsWith(`${prefix}/docs/`) ? 'page' : undefined}>{locale === 'zh-cn' ? '文档' : 'Docs'}</a>
 						<a href={`${prefix}/blog/`} aria-current={Astro.url.pathname.startsWith(`${prefix}/blog/`) ? 'page' : undefined}>Blog</a>
@@ -123,6 +184,7 @@ const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\
 						</summary>
 						<div class="mobile-menu-panel">
 							<nav aria-label="Mobile navigation">
+								<a href={`${prefix}/cloud-drive/`} aria-current={isSolution ? 'page' : undefined}>{solutionsLabel}</a>
 								<a href={`${prefix}/pricing/`} aria-current={Astro.url.pathname.startsWith(`${prefix}/pricing/`) ? 'page' : undefined}>{pricingLabel}</a>
 								<a href={`${prefix}/docs/`} aria-current={Astro.url.pathname.startsWith(`${prefix}/docs/`) ? 'page' : undefined}>{locale === 'zh-cn' ? '文档' : 'Docs'}</a>
 								<a href={`${prefix}/blog/`} aria-current={Astro.url.pathname.startsWith(`${prefix}/blog/`) ? 'page' : undefined}>Blog</a>
@@ -147,6 +209,10 @@ const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\
 				<p>{locale === 'zh-cn' ? '开源、S3 原生的文件托管平台。' : 'The open-source, S3-native file hosting platform.'}</p>
 			</div>
 			<div class="footer-links">
+				<a href={`${prefix}/cloud-drive/`}>{locale === 'zh-cn' ? '在线云盘' : 'Cloud Drive'}</a>
+				<a href={`${prefix}/self-hosted-cloud-drive/`}>{locale === 'zh-cn' ? '自托管云盘' : 'Self-hosting'}</a>
+				<a href={`${prefix}/s3-file-manager/`}>{locale === 'zh-cn' ? 'S3 文件管理' : 'S3 File Manager'}</a>
+				<a href={`${prefix}/image-hosting/`}>{locale === 'zh-cn' ? '自建图床' : 'Image Hosting'}</a>
 				<a href={`${prefix}/pricing/`}>{pricingLabel}</a>
 				<a href={`${prefix}/docs/`}>{locale === 'zh-cn' ? '文档' : 'Documentation'}</a>
 				<a href={`${prefix}/blog/`}>Blog</a>

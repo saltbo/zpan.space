@@ -1,9 +1,11 @@
 ---
-title: ZPan 是什么
-description: 一个用于托管、管理和分享文件的开源文件平台。
+title: ZPan 开源自托管云盘介绍
+description: 了解 ZPan 如何使用 S3 兼容对象存储提供文件管理、分享、图床、WebDAV、远程下载和团队空间。
 ---
 
 ZPan 是一个开源文件托管平台。你可以像使用网盘一样管理、分享和访问文件，而真正的文件内容保存在自己选择的对象存储中。ZPan 负责账号、目录、权限、配额与分享，文件上传和下载则尽可能由浏览器直接连接对象存储完成。
+
+只想直接使用云盘，可以查看[在线版 ZPan Drive](/zh-cn/cloud-drive/)；希望自己掌控域名、应用和存储，可以从[开源自托管云盘](/zh-cn/self-hosted-cloud-drive/)开始；已经拥有 Bucket，则可以了解如何把 ZPan 用作 [S3 文件管理器](/zh-cn/s3-file-manager/)。
 
 ## ZPan 解决什么问题
 

@@ -1,0 +1,16 @@
+---
+import SeoLandingPage from '../components/SeoLandingPage.astro';
+import { seoPagesFor, type SeoPage } from '../seo-pages';
+
+export function getStaticPaths() {
+	return seoPagesFor('en').map((page) => ({ params: { seo: page.slug }, props: { page } }));
+}
+
+interface Props {
+	page: SeoPage;
+}
+
+const { page } = Astro.props;
+---
+
+<SeoLandingPage page={page} />

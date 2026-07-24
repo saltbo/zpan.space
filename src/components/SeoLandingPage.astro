@@ -1,0 +1,219 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { seoPageFor, type SeoPage } from '../seo-pages';
+
+interface Props {
+	page: SeoPage;
+}
+
+const { page } = Astro.props;
+const zh = page.locale === 'zh-cn';
+const prefix = zh ? '/zh-cn' : '';
+const site = Astro.site ?? new URL(Astro.url.origin);
+const pageUrl = new URL(Astro.url.pathname, site).href;
+const localizedHref = (href: string) => {
+	if (!zh || /^https?:\/\//.test(href) || href.startsWith('#')) return href;
+	return `/zh-cn${href}`;
+};
+const related = page.relatedSlugs.map((slug) => {
+	const item = seoPageFor(page.locale, slug);
+	if (!item) throw new Error(`Missing related SEO page: ${page.locale}/${slug}`);
+	return item;
+});
+const schemas = [
+	{
+		'@type': 'WebPage',
+		'@id': `${pageUrl}#webpage`,
+		name: page.title,
+		description: page.description,
+		url: pageUrl,
+		inLanguage: zh ? 'zh-CN' : 'en',
+		about: { '@id': new URL('/#software', site).href },
+		isPartOf: { '@id': new URL('/#website', site).href },
+	},
+	{
+		'@type': 'BreadcrumbList',
+		itemListElement: [
+			{ '@type': 'ListItem', position: 1, name: zh ? '首页' : 'Home', item: new URL(`${prefix}/`, site).href },
+			{ '@type': 'ListItem', position: 2, name: page.headline, item: pageUrl },
+		],
+	},
+	{
+		'@type': 'FAQPage',
+		mainEntity: page.faq.map((item) => ({
+			'@type': 'Question',
+			name: item.question,
+			acceptedAnswer: { '@type': 'Answer', text: item.answer },
+		})),
+	},
+];
+---
+
+<MarketingLayout title={page.title} description={page.description} locale={page.locale} schemas={schemas}>
+	<section class="seo-hero section-shell">
+		<nav class="seo-breadcrumb" aria-label={zh ? '面包屑导航' : 'Breadcrumb'}>
+			<a href={`${prefix}/`}>{zh ? '首页' : 'Home'}</a><span aria-hidden="true">/</span><span>{page.eyebrow}</span>
+		</nav>
+		<div class="seo-hero-grid">
+			<div>
+				<p class="eyebrow"><span></span>{page.eyebrow}</p>
+				<h1>{page.headline}</h1>
+				<p class="seo-intro">{page.intro}</p>
+				<div class="hero-actions">
+					{page.primaryAction === 'hosted'
+						? <a class="button primary" href="https://drive.zpan.space/sign-up" target="_blank" rel="noopener noreferrer">{zh ? '免费开始使用' : 'Start using ZPan'} <span aria-hidden="true">↗</span></a>
+						: <a class="button primary" href={`${prefix}/docs/getting-started/quick-start/`}>{zh ? '开始自托管' : 'Start self-hosting'} <span aria-hidden="true">→</span></a>}
+					<a class="button secondary" href={`${prefix}/docs/`}>{zh ? '阅读文档' : 'Read the documentation'} <span aria-hidden="true">→</span></a>
+				</div>
+			</div>
+			<aside class="answer-card" aria-labelledby="direct-answer-title">
+				<span>{zh ? '直接回答' : 'DIRECT ANSWER'}</span>
+				<h2 id="direct-answer-title">{page.answerTitle}</h2>
+				<p>{page.answer}</p>
+			</aside>
+		</div>
+	</section>
+
+	<section class="seo-section section-shell" aria-labelledby="benefits-title">
+		<header class="seo-section-head">
+			<p class="eyebrow"><span></span>{zh ? '核心能力' : 'Core capabilities'}</p>
+			<h2 id="benefits-title">{page.benefitsTitle}</h2>
+		</header>
+		<div class="seo-card-grid">
+			{page.benefits.map((item, index) => <article>
+				<span>{String(index + 1).padStart(2, '0')}</span>
+				<h3>{item.title}</h3>
+				<p>{item.text}</p>
+			</article>)}
+		</div>
+	</section>
+
+	<section class="seo-section seo-audience">
+		<div class="section-shell seo-split">
+			<header>
+				<p class="eyebrow"><span></span>{zh ? '适用场景' : 'Use cases'}</p>
+				<h2>{page.audienceTitle}</h2>
+			</header>
+			<div>
+				{page.audiences.map((item) => <article>
+					<h3>{item.title}</h3>
+					<p>{item.text}</p>
+				</article>)}
+			</div>
+		</div>
+	</section>
+
+	<section class="seo-section section-shell" aria-labelledby="steps-title">
+		<header class="seo-section-head">
+			<p class="eyebrow"><span></span>{zh ? '下一步' : 'Next steps'}</p>
+			<h2 id="steps-title">{page.stepsTitle}</h2>
+		</header>
+		<ol class="seo-steps">
+			{page.steps.map((item, index) => <li>
+				<span>{String(index + 1).padStart(2, '0')}</span>
+				<div><h3>{item.title}</h3><p>{item.text}</p><a href={localizedHref(item.href)} target={/^https?:\/\//.test(item.href) ? '_blank' : undefined} rel={/^https?:\/\//.test(item.href) ? 'noopener noreferrer' : undefined}>{item.label} <span aria-hidden="true">→</span></a></div>
+			</li>)}
+		</ol>
+	</section>
+
+	<section class="seo-section seo-faq section-shell" aria-labelledby="faq-title">
+		<header class="seo-section-head">
+			<p class="eyebrow"><span></span>FAQ</p>
+			<h2 id="faq-title">{zh ? '常见问题' : 'Frequently asked questions'}</h2>
+		</header>
+		<div class="seo-faq-list">
+			{page.faq.map((item) => <details>
+				<summary><span>{item.question}</span><i aria-hidden="true">＋</i></summary>
+				<p>{item.answer}</p>
+			</details>)}
+		</div>
+	</section>
+
+	<section class="seo-related section-shell" aria-labelledby="related-title">
+		<h2 id="related-title">{zh ? '继续了解 ZPan' : 'Explore related ZPan guides'}</h2>
+		<div>{related.map((item) => <a href={`${prefix}/${item.slug}/`}><span>{item.eyebrow}</span><strong>{item.headline}</strong><i aria-hidden="true">→</i></a>)}</div>
+	</section>
+
+	<section class="final-cta section-shell">
+		<p class="eyebrow"><span></span>{page.primaryAction === 'hosted' ? (zh ? '直接使用' : 'Use the hosted drive') : (zh ? '完全掌控' : 'Keep full control')}</p>
+		<h2>{page.primaryAction === 'hosted' ? (zh ? '现在开始管理和分享你的文件。' : 'Start managing and sharing your files today.') : (zh ? '把 ZPan 运行在自己的基础设施上。' : 'Run ZPan on your own infrastructure.')}</h2>
+		<p>{page.primaryAction === 'hosted' ? (zh ? '无需部署服务器，注册 ZPan Drive 即可开始使用。' : 'No server deployment required. Create a ZPan Drive account and get started.') : (zh ? 'Community 免费开源，可以先用真实文件完成部署、上传和分享验证。' : 'Community is free and open source. Validate deployment, uploads, and sharing with real files.')}</p>
+		<div class="hero-actions">
+			{page.primaryAction === 'hosted'
+				? <a class="button primary" href="https://drive.zpan.space/sign-up" target="_blank" rel="noopener noreferrer">{zh ? '打开 ZPan Drive' : 'Open ZPan Drive'} <span aria-hidden="true">↗</span></a>
+				: <a class="button primary" href={`${prefix}/docs/getting-started/quick-start/`}>{zh ? '开始部署' : 'Start deploying'} <span aria-hidden="true">→</span></a>}
+			<a class="button secondary" href={`${prefix}/pricing/`}>{zh ? '查看版本与价格' : 'View editions and pricing'} <span aria-hidden="true">→</span></a>
+		</div>
+	</section>
+</MarketingLayout>
+
+<style>
+	.seo-hero { padding: 42px 0 92px; }
+	.seo-breadcrumb { display:flex; align-items:center; gap:9px; margin-bottom:72px; color:#788983; font-size:11px; }
+	.seo-breadcrumb a { color:var(--brand-dark); }
+	.seo-hero-grid { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(320px,.7fr); gap:70px; align-items:end; }
+	.seo-hero h1 { max-width:850px; margin-top:24px; font-size:clamp(48px,6.7vw,82px); line-height:.98; }
+	.seo-intro { max-width:780px; margin:28px 0 34px; color:var(--muted); font-size:18px; line-height:1.72; }
+	.answer-card { padding:32px; border:1px solid #bedbd3; border-radius:14px; background:linear-gradient(145deg,#fff,#e8f5f1); box-shadow:0 24px 60px rgba(32,63,55,.1); }
+	.answer-card > span,.seo-card-grid article > span { color:var(--brand-dark); font:9px ui-monospace,monospace; letter-spacing:.14em; }
+	.answer-card h2 { margin:25px 0 16px; font-size:28px; line-height:1.15; }
+	.answer-card p { margin:0; color:#4e635d; font-size:14px; line-height:1.75; }
+	.seo-section { padding-block:94px; border-top:1px solid var(--line); }
+	.seo-section-head { display:grid; grid-template-columns:260px minmax(0,1fr); gap:45px; align-items:start; margin-bottom:50px; }
+	.seo-section-head h2 { max-width:780px; }
+	.seo-card-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+	.seo-card-grid article { min-height:250px; padding:30px; border:1px solid var(--line); border-radius:12px; background:white; }
+	.seo-card-grid h3 { margin:52px 0 13px; font-size:24px; }
+	.seo-card-grid p,.seo-audience article p,.seo-steps p { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+	.seo-audience { padding-block:0; color:white; background:var(--navy); }
+	.seo-split { padding-block:96px; display:grid; grid-template-columns:.9fr 1.1fr; gap:100px; }
+	.seo-split h2 { margin-top:22px; font-size:clamp(38px,4.6vw,58px); }
+	.seo-audience .eyebrow { color:#89c5b5; }
+	.seo-audience article { padding:27px 0; border-top:1px solid #31504a; }
+	.seo-audience article:last-child { border-bottom:1px solid #31504a; }
+	.seo-audience article h3 { margin:0 0 10px; font-size:21px; }
+	.seo-audience article p { color:#adc0ba; }
+	.seo-steps { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); border-radius:13px; background:white; overflow:hidden; }
+	.seo-steps li { min-height:280px; padding:28px; display:flex; gap:18px; border-right:1px solid var(--line); }
+	.seo-steps li:last-child { border-right:0; }
+	.seo-steps li > span { color:#96a7a1; font:10px ui-monospace,monospace; }
+	.seo-steps li > div { display:flex; flex-direction:column; }
+	.seo-steps h3 { margin:0 0 14px; font-size:21px; }
+	.seo-steps a { margin-top:auto; padding-top:25px; color:var(--brand-dark); font-size:12px; font-weight:750; }
+	.seo-faq { padding-bottom:70px; }
+	.seo-faq-list { border-top:1px solid var(--line); }
+	.seo-faq details { border-bottom:1px solid var(--line); }
+	.seo-faq summary { min-height:84px; display:flex; align-items:center; justify-content:space-between; gap:30px; list-style:none; cursor:pointer; font-size:18px; font-weight:700; }
+	.seo-faq summary::-webkit-details-marker { display:none; }
+	.seo-faq summary i { color:var(--brand); font-size:21px; font-style:normal; transition:transform .16s ease; }
+	.seo-faq details[open] summary i { transform:rotate(45deg); }
+	.seo-faq details p { max-width:850px; margin:0 0 27px; color:var(--muted); font-size:15px; line-height:1.75; }
+	.seo-related { padding-block:70px 90px; }
+	.seo-related h2 { margin-bottom:30px; font-size:30px; }
+	.seo-related > div { display:grid; grid-template-columns:repeat(3,1fr); gap:13px; }
+	.seo-related a { min-height:170px; padding:24px; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:11px; background:white; transition:border-color .16s ease,transform .16s ease; }
+	.seo-related a:hover { border-color:#9bcfc1; transform:translateY(-2px); }
+	.seo-related a span { color:var(--brand-dark); font-size:10px; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+	.seo-related a strong { margin:22px 0; font-size:18px; line-height:1.35; }
+	.seo-related a i { margin-top:auto; color:var(--brand-dark); font-style:normal; }
+	@media (max-width:980px) {
+		.seo-hero-grid,.seo-split { grid-template-columns:1fr; gap:45px; }
+		.answer-card { max-width:700px; }
+		.seo-section-head { grid-template-columns:1fr; gap:18px; }
+		.seo-related > div { grid-template-columns:1fr; }
+	}
+	@media (max-width:650px) {
+		.seo-hero { padding:30px 0 65px; }
+		.seo-breadcrumb { margin-bottom:48px; }
+		.seo-hero h1 { font-size:43px; }
+		.seo-intro { font-size:16px; }
+		.answer-card { padding:25px; }
+		.seo-section { padding-block:70px; }
+		.seo-card-grid,.seo-steps { grid-template-columns:1fr; }
+		.seo-card-grid article { min-height:220px; }
+		.seo-split { padding-block:70px; }
+		.seo-steps li { min-height:230px; border-right:0; border-bottom:1px solid var(--line); }
+		.seo-steps li:last-child { border-bottom:0; }
+		.seo-faq summary { min-height:76px; font-size:16px; }
+	}
+</style>

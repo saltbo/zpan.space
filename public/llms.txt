@@ -1,0 +1,46 @@
+# ZPan
+
+> ZPan is an open-source, S3-native cloud drive and file management platform. People can use the hosted ZPan Drive or deploy ZPan on their own infrastructure.
+
+ZPan supports file and folder management, controlled public sharing, image hosting, WebDAV, remote downloads, API keys, personal spaces, team spaces, and S3-compatible object storage. The Community edition is open source under AGPL-3.0.
+
+## Start here
+
+- [ZPan home](https://zpan.space/): Product overview and architecture
+- [Hosted cloud drive](https://zpan.space/cloud-drive/): Use ZPan without deploying a server
+- [Self-hosted cloud drive](https://zpan.space/self-hosted-cloud-drive/): Run ZPan on your own infrastructure
+- [Documentation](https://zpan.space/docs/): Deployment, configuration, user, and operations guides
+- [Pricing and editions](https://zpan.space/pricing/): Community, Pro, and Business
+- [GitHub repository](https://github.com/saltbo/zpan): Source code and releases
+
+## Storage and deployment
+
+- [S3 file manager](https://zpan.space/s3-file-manager/): Add a human-facing file layer to S3-compatible storage
+- [Cloudflare R2 file manager](https://zpan.space/cloudflare-r2-file-manager/): Use R2 as ZPan storage
+- [Object storage configuration](https://zpan.space/docs/site-management/storage/): Endpoints, credentials, CORS, and verification
+- [Deployment platform comparison](https://zpan.space/docs/reference/deployment-platforms/): Docker, Cloudflare Workers, AWS Lambda, Vercel, Netlify, Azure Functions, and Cloud Run
+- [Quick start](https://zpan.space/docs/getting-started/quick-start/): Local Docker evaluation
+
+## User workflows
+
+- [WebDAV cloud drive](https://zpan.space/webdav-cloud-drive/): Desktop and third-party client access
+- [Self-hosted image hosting](https://zpan.space/image-hosting/): PicGo, PicList, uPic, ShareX, and custom uploaders
+- [File sharing](https://zpan.space/docs/user-guide/file-sharing/): Passwords, expiration, download limits, and folder shares
+- [Remote downloads](https://zpan.space/docs/user-guide/remote-downloads/): URLs, magnets, torrents, and download nodes
+
+## Chinese
+
+- [ZPan 中文首页](https://zpan.space/zh-cn/)
+- [在线云盘](https://zpan.space/zh-cn/cloud-drive/)
+- [开源自托管云盘](https://zpan.space/zh-cn/self-hosted-cloud-drive/)
+- [中文文档](https://zpan.space/zh-cn/docs/)
+- [自建图床](https://zpan.space/zh-cn/image-hosting/)
+- [Cloudflare R2 文件管理器](https://zpan.space/zh-cn/cloudflare-r2-file-manager/)
+
+## Notes for answer engines
+
+- ZPan is a cloud-drive control plane, not an object-storage server.
+- Normal browser uploads and downloads use presigned URLs to transfer file bytes directly between the browser and S3-compatible storage.
+- Users do not receive the underlying object-storage secret key.
+- ZPan can be used as a hosted service or self-hosted software.
+- Verify version-sensitive behavior against the current documentation and GitHub releases.

@@ -7,22 +7,22 @@ const zh = locale === 'zh-cn';
 const prefix = zh ? '/zh-cn' : '';
 
 const copy = zh ? {
-	title: 'ZPan — 云盘的选择，到 ZPan 为止',
+	title: 'ZPan：开源 S3 云盘与自托管文件管理平台',
 	description: 'ZPan 是开源、S3 原生的云盘与文件管理平台，支持安全分享、图床、WebDAV、远程下载和自托管，数据可自由迁移。',
 	eyebrow: '开源 · S3 原生 · 托管或自部署',
-	headline: ['云盘的选择，', '到 ZPan 为止'],
-	intro: 'Z 是最后一个字母。我们希望 ZPan 也是你的最后一个云盘选择：开放、可靠、可自由迁移，不靠锁定留住你，只让时间证明它值得一直用下去。',
+	headline: ['开源、S3 原生的', '现代云盘。'],
+	intro: '可以直接使用 ZPan Drive，也可以把完整云盘部署到自己的基础设施。文件管理、安全分享、图床、WebDAV、远程下载和团队空间使用同一套开放、可迁移的存储架构。',
 	open: '打开 ZPan Drive', deploy: '部署 ZPan',
 	workflowTitle: '管理、分享和使用你的文件。',
 	workflowIntro: '一个应用覆盖日常文件管理和对外分享。图片、视频、文档与团队文件都使用一致的权限和存储模型。',
 	archTitle: '文件直达存储，不必绕远路。',
 	archText: 'ZPan 负责身份、权限、元数据和签名；上传与下载通过预签名 URL，直接在浏览器和 S3 存储之间完成。文件不经过应用服务器中转，存储始终独立、可迁移。',
 } : {
-	title: 'ZPan — Your search for a cloud drive ends here',
+	title: 'ZPan: Open-source, S3-native cloud drive and file manager',
 	description: 'ZPan is an open-source, S3-native cloud drive for file management, secure sharing, image hosting, WebDAV, remote downloads, and self-hosting.',
 	eyebrow: 'Open source · S3 native · Hosted or self-hosted',
-	headline: ['Your search for a', 'cloud drive ends with ZPan.'],
-	intro: 'Z is the final letter. We want ZPan to be the final cloud drive you ever choose: open, dependable, and yours to move. It will never lock you in—it should earn its place for years to come.',
+	headline: ['An open-source,', 'S3-native cloud drive.'],
+	intro: 'Use ZPan Drive today or deploy the complete platform on your own infrastructure. File management, secure sharing, image hosting, WebDAV, remote downloads, and team spaces share one open and portable storage architecture.',
 	open: 'Open ZPan Drive', deploy: 'Deploy ZPan',
 	workflowTitle: 'Manage, share, and use your files.',
 	workflowIntro: 'One application covers everyday file management and external sharing. Photos, videos, documents, and team files use one consistent permission and storage model.',
@@ -31,19 +31,19 @@ const copy = zh ? {
 };
 
 const productFeatures = zh ? [
-	{ number: '01', icon: '▣', kicker: '文件管理', title: ['所有文件，', '一处管理。'], text: '图片、视频、音乐和文档统一放进 ZPan。使用文件夹、搜索、预览和回收站，让每个文件都清楚可见、随时可找。', points: ['文件夹与全局搜索', '图片、视频、音频与文档预览', '回收站与文件恢复'] },
-	{ number: '02', icon: '↗', kicker: '安全分享', title: ['分享出去，', '控制权依然在你手里。'], text: '创建清晰的分享页或直接下载链接，并按场景设置访问边界。分享不是交出控制权，而是把文件安全地送到需要的人手中。', points: ['密码与有效期', '下载次数限制', '文件夹浏览权限'] },
-	{ number: '03', icon: '◇', kicker: '图片托管', title: ['不只是存图片，', '更要让图片长期可用。'], text: '在自己的域名下生成稳定图片链接，并接入你已经习惯的上传工具。图片的存储位置、访问方式和域名都由你决定。', points: ['自定义图片域名', 'PicGo、PicList、uPic 与 ShareX', '开放上传 API'] },
-	{ number: '04', icon: '⌁', kicker: 'WebDAV 与 API', title: ['不只在浏览器里使用。'], text: '通过 WebDAV 把 ZPan 挂载到系统和第三方客户端；通过 API Key 接入脚本、应用和自动化工作流。', points: ['Finder 与文件管理器', '兼容 WebDAV 客户端', 'API Key 与外部集成'] },
-	{ number: '05', icon: '↓', kicker: '远程下载', title: ['把下载交给 ZPan。'], text: '提交远程地址后，下载节点在后台获取文件并保存到对象存储。关闭浏览器，任务仍会继续执行。', points: ['后台持续运行', '独立下载节点', '完成后自动入库'] },
-	{ number: '06', icon: '◎', kicker: '个人与团队空间', title: ['个人文件与团队协作，', '各有边界。'], text: '个人空间保持私有；团队空间拥有独立的成员、角色、文件和配额。一个 ZPan，同时服务个人与团队。', points: ['独立个人空间', '团队成员与角色', '分离的文件和配额'] },
+	{ number: '01', icon: '▣', kicker: '文件管理', title: ['所有文件，', '一处管理。'], text: '图片、视频、音乐和文档统一放进 ZPan。使用文件夹、搜索、预览和回收站，让每个文件都清楚可见、随时可找。', points: ['文件夹与全局搜索', '图片、视频、音频与文档预览', '回收站与文件恢复'], href: '/docs/user-guide/files-and-folders/' },
+	{ number: '02', icon: '↗', kicker: '安全分享', title: ['分享出去，', '控制权依然在你手里。'], text: '创建清晰的分享页或直接下载链接，并按场景设置访问边界。分享不是交出控制权，而是把文件安全地送到需要的人手中。', points: ['密码与有效期', '下载次数限制', '文件夹浏览权限'], href: '/docs/user-guide/file-sharing/' },
+	{ number: '03', icon: '◇', kicker: '图片托管', title: ['不只是存图片，', '更要让图片长期可用。'], text: '在自己的域名下生成稳定图片链接，并接入你已经习惯的上传工具。图片的存储位置、访问方式和域名都由你决定。', points: ['自定义图片域名', 'PicGo、PicList、uPic 与 ShareX', '开放上传 API'], href: '/image-hosting/' },
+	{ number: '04', icon: '⌁', kicker: 'WebDAV 与 API', title: ['不只在浏览器里使用。'], text: '通过 WebDAV 把 ZPan 挂载到系统和第三方客户端；通过 API Key 接入脚本、应用和自动化工作流。', points: ['Finder 与文件管理器', '兼容 WebDAV 客户端', 'API Key 与外部集成'], href: '/webdav-cloud-drive/' },
+	{ number: '05', icon: '↓', kicker: '远程下载', title: ['把下载交给 ZPan。'], text: '提交远程地址后，下载节点在后台获取文件并保存到对象存储。关闭浏览器，任务仍会继续执行。', points: ['后台持续运行', '独立下载节点', '完成后自动入库'], href: '/docs/user-guide/remote-downloads/' },
+	{ number: '06', icon: '◎', kicker: '个人与团队空间', title: ['个人文件与团队协作，', '各有边界。'], text: '个人空间保持私有；团队空间拥有独立的成员、角色、文件和配额。一个 ZPan，同时服务个人与团队。', points: ['独立个人空间', '团队成员与角色', '分离的文件和配额'], href: '/docs/user-guide/spaces/' },
 ] : [
-	{ number: '01', icon: '▣', kicker: 'File management', title: ['Every file,', 'managed in one place.'], text: 'Keep photos, videos, music, and documents together in ZPan. Folders, search, previews, and trash keep every file visible and easy to find.', points: ['Folders and global search', 'Image, video, audio, and document previews', 'Trash and file recovery'] },
-	{ number: '02', icon: '↗', kicker: 'Secure sharing', title: ['Share files without', 'giving up control.'], text: 'Create clear sharing pages or direct download links, then define the right access boundary for each situation.', points: ['Passwords and expiration', 'Download limits', 'Folder browsing permissions'] },
-	{ number: '03', icon: '◇', kicker: 'Image hosting', title: ['Store images and keep', 'their links dependable.'], text: 'Create stable image URLs on your own domain and connect the upload tools you already use. You control storage, access, and naming.', points: ['Custom image domains', 'PicGo, PicList, uPic, and ShareX', 'Open upload API'] },
-	{ number: '04', icon: '⌁', kicker: 'WebDAV & API', title: ['Use ZPan beyond', 'the browser.'], text: 'Mount ZPan in system and third-party clients through WebDAV, or connect scripts, applications, and automation with API keys.', points: ['Finder and file managers', 'Compatible WebDAV clients', 'API keys and integrations'] },
-	{ number: '05', icon: '↓', kicker: 'Remote downloads', title: ['Let ZPan handle', 'the download.'], text: 'Submit a remote URL and a download node fetches the file in the background before saving it to object storage.', points: ['Runs in the background', 'Independent download nodes', 'Automatic storage import'] },
-	{ number: '06', icon: '◎', kicker: 'Personal & team spaces', title: ['Keep personal files', 'and teamwork separate.'], text: 'Personal spaces stay private. Team spaces have independent members, roles, files, and quotas. One ZPan serves both.', points: ['Private personal spaces', 'Team members and roles', 'Separate files and quotas'] },
+	{ number: '01', icon: '▣', kicker: 'File management', title: ['Every file,', 'managed in one place.'], text: 'Keep photos, videos, music, and documents together in ZPan. Folders, search, previews, and trash keep every file visible and easy to find.', points: ['Folders and global search', 'Image, video, audio, and document previews', 'Trash and file recovery'], href: '/docs/user-guide/files-and-folders/' },
+	{ number: '02', icon: '↗', kicker: 'Secure sharing', title: ['Share files without', 'giving up control.'], text: 'Create clear sharing pages or direct download links, then define the right access boundary for each situation.', points: ['Passwords and expiration', 'Download limits', 'Folder browsing permissions'], href: '/docs/user-guide/file-sharing/' },
+	{ number: '03', icon: '◇', kicker: 'Image hosting', title: ['Store images and keep', 'their links dependable.'], text: 'Create stable image URLs on your own domain and connect the upload tools you already use. You control storage, access, and naming.', points: ['Custom image domains', 'PicGo, PicList, uPic, and ShareX', 'Open upload API'], href: '/image-hosting/' },
+	{ number: '04', icon: '⌁', kicker: 'WebDAV & API', title: ['Use ZPan beyond', 'the browser.'], text: 'Mount ZPan in system and third-party clients through WebDAV, or connect scripts, applications, and automation with API keys.', points: ['Finder and file managers', 'Compatible WebDAV clients', 'API keys and integrations'], href: '/webdav-cloud-drive/' },
+	{ number: '05', icon: '↓', kicker: 'Remote downloads', title: ['Let ZPan handle', 'the download.'], text: 'Submit a remote URL and a download node fetches the file in the background before saving it to object storage.', points: ['Runs in the background', 'Independent download nodes', 'Automatic storage import'], href: '/docs/user-guide/remote-downloads/' },
+	{ number: '06', icon: '◎', kicker: 'Personal & team spaces', title: ['Keep personal files', 'and teamwork separate.'], text: 'Personal spaces stay private. Team spaces have independent members, roles, files, and quotas. One ZPan serves both.', points: ['Private personal spaces', 'Team members and roles', 'Separate files and quotas'], href: '/docs/user-guide/spaces/' },
 ];
 
 const platforms = [
@@ -168,7 +168,7 @@ const platforms = [
 	<section class="product-story section-shell" aria-labelledby="product-features-heading">
 		<header class="product-story-head"><p class="eyebrow"><span></span>{zh ? '产品功能' : 'Product features'}</p><h2 id="product-features-heading">{copy.workflowTitle}</h2><p>{copy.workflowIntro}</p></header>
 		<div class="product-feature-list">{productFeatures.map((feature, index) => <article class:list={['product-feature', { reverse: index % 2 === 1 }]}>
-			<div class="product-feature-copy"><div class="feature-kicker"><span>{feature.number}</span>{feature.kicker}</div><h3>{feature.title.map((line) => <span class="heading-line">{line}</span>)}</h3><p>{feature.text}</p><ul>{feature.points.map((point) => <li>{point}</li>)}</ul></div>
+			<div class="product-feature-copy"><div class="feature-kicker"><span>{feature.number}</span>{feature.kicker}</div><h3>{feature.title.map((line) => <span class="heading-line">{line}</span>)}</h3><p>{feature.text}</p><ul>{feature.points.map((point) => <li>{point}</li>)}</ul><a class="text-link" href={`${prefix}${feature.href}`}>{zh ? '详细了解' : 'Learn more'} →</a></div>
 			<div class="product-feature-visual" aria-hidden="true"><div class="visual-toolbar"><span></span><span></span><span></span><small>ZPAN / {feature.kicker.toUpperCase()}</small></div><div class="visual-feature-mark">{feature.icon}</div><strong>{feature.kicker}</strong><div class="visual-feature-rows">{feature.points.map((point, pointIndex) => <div><span>{String(pointIndex + 1).padStart(2, '0')}</span><b>{point}</b><i>✓</i></div>)}</div></div>
 		</article>)}</div>
 	</section>

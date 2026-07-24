@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+		"build": "astro build",
+		"build:og": "node scripts/build-og-images.mjs",
+		"check:seo": "node scripts/check-seo-output.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "deploy": "pnpm build && wrangler deploy",

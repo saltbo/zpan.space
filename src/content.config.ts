@@ -12,6 +12,7 @@ export const collections = {
 			title: z.string(),
 			description: z.string(),
 			publishedAt: z.coerce.date(),
+			updatedAt: z.coerce.date().optional(),
 			locale: z.enum(['en', 'zh-cn']).default('en'),
 			tags: z.array(z.string()).default([]),
 			draft: z.boolean().default(false),
