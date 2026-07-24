@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
+import { googleAnalyticsId } from './src/site.config';
 
 /**
  * @param {string} label
@@ -41,6 +42,33 @@ function externalLinks() {
 	};
 }
 
+/**
+ * @param {string} measurementId
+ * @returns {{ tag: 'script'; attrs?: Record<string, string | boolean | undefined>; content?: string }[]}
+ */
+function googleAnalyticsHead(measurementId) {
+	return [
+		{
+			tag: 'script',
+			attrs: {
+				async: true,
+				src: `https://www.googletagmanager.com/gtag/js?id=${measurementId}`,
+			},
+		},
+		{
+			tag: 'script',
+			content: `
+				window.dataLayer = window.dataLayer || [];
+				function gtag() { dataLayer.push(arguments); }
+				gtag('js', new Date());
+				gtag('config', ${JSON.stringify(measurementId)});
+			`,
+		},
+	];
+}
+
+const isProduction = process.env.NODE_ENV === 'production';
+
 export default defineConfig({
 	site: 'https://zpan.space',
 	markdown: { processor: unified({ rehypePlugins: [externalLinks] }) },
@@ -57,6 +85,7 @@ export default defineConfig({
 			logo: { src: './src/assets/logo.png', alt: 'ZPan' },
 			favicon: '/favicon.png',
 			customCss: ['./src/styles/starlight.css'],
+			head: isProduction ? googleAnalyticsHead(googleAnalyticsId) : [],
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/saltbo/zpan' }],
 			locales: {
 				root: { label: 'English', lang: 'en' },

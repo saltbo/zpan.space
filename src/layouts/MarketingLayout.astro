@@ -1,4 +1,6 @@
 ---
+import GoogleAnalytics from '../components/GoogleAnalytics.astro';
+
 interface Props {
 	title: string;
 	description: string;
@@ -87,6 +89,7 @@ const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\
 		<meta name="twitter:image" content={image} />
 		<meta name="twitter:image:alt" content="ZPan" />
 		{jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd}></script>}
+		<GoogleAnalytics />
 		<title>{title}</title>
 	</head>
 		<body>
