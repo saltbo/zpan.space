@@ -221,7 +221,7 @@ const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\
 				<a href="https://github.com/saltbo/zpan" target="_blank" rel="noopener noreferrer">GitHub</a>
 				<a href="https://opencollective.com/zpan" target="_blank" rel="noopener noreferrer">Open Collective</a>
 			</div>
-			<p class="copyright">© {new Date().getFullYear()} ZPan · AGPL-3.0</p>
+			<p class="copyright">© {new Date().getFullYear()} ZPan · AGPL-3.0 · <a href={`${prefix}/privacy/`}>{locale === 'zh-cn' ? '隐私政策' : 'Privacy Policy'}</a> · <a href={`${prefix}/terms/`}>{locale === 'zh-cn' ? '服务条款' : 'Terms of Service'}</a></p>
 		</footer>
 	</body>
 </html>

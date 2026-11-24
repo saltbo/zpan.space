@@ -1,0 +1,29 @@
+---
+import MarketingLayout from './MarketingLayout.astro';
+
+interface Props {
+	frontmatter: {
+		title: string;
+		description: string;
+		locale?: 'en' | 'zh-cn';
+		updatedAt: string;
+	};
+}
+
+const { title, description, locale = 'en', updatedAt } = Astro.props.frontmatter;
+const zh = locale === 'zh-cn';
+const updated = new Date(updatedAt);
+const date = new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<MarketingLayout title={`${title} | ZPan`} description={description} locale={locale}>
+	<article class="article-shell section-shell legal-page">
+		<header>
+			<div class="post-meta"><span>{zh ? '最后更新' : 'Last updated'}: <time datetime={updated.toISOString().slice(0, 10)}>{date.format(updated)}</time></span></div>
+			<h1>{title}</h1>
+			<p>{description}</p>
+		</header>
+		<div class="article-divider"><span></span><span></span><span></span></div>
+		<div class="prose"><slot /></div>
+	</article>
+</MarketingLayout>
