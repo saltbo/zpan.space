@@ -146,6 +146,7 @@ export default defineConfig({
 						'下载器',
 						'docs/site-management/download-node-deploy',
 					),
+					sidebarLink('Torrents', '种子管理', 'docs/site-management/torrents'),
 					sidebarLink(
 						'Site announcements',
 						'站点公告',
@@ -183,6 +184,17 @@ export default defineConfig({
 						'Remote downloads',
 						'远程下载',
 						'docs/user-guide/remote-downloads',
+					),
+					sidebarLink('Torrents', '种子', 'docs/user-guide/torrents'),
+					sidebarLink(
+						'Stremio addons (StremThru)',
+						'Stremio 插件（StremThru）',
+						'docs/user-guide/stremthru',
+					),
+					sidebarLink(
+						'Movies and TV shows',
+						'电影与电视剧',
+						'docs/user-guide/movies-and-shows',
 					),
 					sidebarLink('Image hosting', '图床', 'docs/user-guide/image-hosting'),
 					sidebarLink('WebDAV', 'WebDAV', 'docs/user-guide/webdav'),

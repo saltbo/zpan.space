@@ -40,7 +40,11 @@ The first account created against a new database becomes the site administrator.
 - **Invitation-only:** issue separate, expiring codes for different groups so each can be revoked and audited.
 - **Public registration:** enable email verification, CAPTCHA, conservative defaults, monitoring, and an abuse-report process before publishing the form.
 
-Test the signed-out registration flow and confirm that the API—not only the visible form—enforces the selected policy. Never publish a reusable administrative invitation code.
+Registration is set under **Admin Console → Settings → New user registration**. While sign-up needs an invite code, an **Invite Codes** card appears under it; it is hidden while registration is open or closed, because codes do nothing then. Choose **Generate Codes**, enter the **Number of codes** and an optional **Expires in (days)**, and copy codes from the list. The list shows each code's status and, for a used code, who redeemed it by name and email. Only unused codes can be deleted, and delete asks for confirmation first. Open registration requires a Pro or Business license; without one, an instance set to open registration requires invite codes.
+
+To invite a specific person by email instead, use **Invite User** on the Users page; see [User management](/docs/site-management/users/#invitations).
+
+Test the signed-out registration flow and confirm that the API—not only the visible form—enforces the selected policy. A sign-up the policy refuses states why, such as a missing invite code.
 
 ## Default quotas
 

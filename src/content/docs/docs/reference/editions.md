@@ -11,9 +11,11 @@ ZPan can be self-hosted with the Community edition. Pro and Business licenses un
 
 **Community** covers core file management, sharing, image hosting, invitations, and a limited number of providers, teams, storages, and downloaders. It is suitable for personal use and small private groups.
 
-**Pro** is intended for larger private deployments. It removes common resource limits and adds features such as custom branding, open registration, and audit logs.
+**Pro** is intended for larger private deployments. It removes common resource limits and adds features such as custom branding, open registration, audit logs, and [Torrents](/docs/user-guide/torrents/) with instant transfer and the [StremThru](/docs/user-guide/stremthru/) API for Stremio addons.
 
 **Business** is for operating storage as a service. It includes the Pro capabilities and business controls such as selling storage and traffic entitlements and site announcements.
+
+Media scraping in the downloader and the [Movies and TV Shows](/docs/user-guide/movies-and-shows/) pages are in every edition.
 
 The in-product comparison is the authority for the installed release because features can change between versions. See [Pricing](/pricing/) for the current license price and purchase terms.
 

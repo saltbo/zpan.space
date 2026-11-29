@@ -22,6 +22,12 @@ Troubleshoot one layer at a time: browser, ZPan API, database, object storage, t
 | Email never arrives | SMTP | Sender policy, TLS mode, provider logs |
 | Remote task never starts | Downloader | Node online status and device authorization |
 
+## Error messages and language
+
+ZPan answers errors in the language of the request: Chinese when `Accept-Language` asks for `zh`, English otherwise. The web app sends the language you chose in its language menu: in the account menu when signed in, and on the sign-in, sign-up, password, share, and public profile pages when not. The status code and error reason do not change with the language.
+
+When something outside ZPan fails, such as object storage, an email provider, a CAPTCHA or custom-domain provider, or ZPan Cloud, the user sees a short product message rather than the provider's own text. That text is written to the server log, so read the log at the time of the failure to find the actual cause.
+
 Do not repeatedly retry destructive operations while the cause is unknown. Preserve logs and take a database backup before manual data repair. When requesting help, include a minimal reproduction, deployment target, ZPan version, redacted configuration, browser error, and relevant server log lines.
 
 ## Logs and runtime health
