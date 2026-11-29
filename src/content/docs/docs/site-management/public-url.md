@@ -30,7 +30,19 @@ After changing the domain, update OAuth and OIDC callback URLs, bucket CORS orig
 
 Use a short site name that remains readable in navigation, browser titles, sign-in pages, and email. Prefer a square SVG or high-resolution transparent PNG logo and verify it in light, dark, desktop, and narrow layouts.
 
-Brand assets must be publicly reachable. Browsers and CDNs can retain an old logo, so verify a saved change while signed out. Custom branding is license-dependent; the installed [Licensing](/docs/site-management/licensing/) page shows whether it is available.
+**Admin Console → Settings → Branding → Edit** sets the logo, favicon, colours, and style. Colours come from a built-in theme or five custom colours. **Style** changes the shape of the interface and the look of the signed-out pages through named levels; each option's first level below is the stock ZPan look, and every level keeps text readable in light and dark mode:
+
+| Option | Levels | Changes |
+| --- | --- | --- |
+| Corner radius | Default, Compact, Rounded | The corners of every control, card, and dialog |
+| Button shape | Default, Pill | Buttons with text; icon-only buttons keep the corner radius |
+| Depth | Default, Flat, Raised | The shadows under cards, menus, and dialogs |
+| Sign-in background | Plain, Grid, Spotlight | The page behind the sign-in, sign-up, and password cards |
+| Wordmark | Solid, Gradient | The site name in the sign-in and sign-up titles |
+
+The sample next to the style options shows the chosen levels before you save. **Reset theme** returns the colours and every style option to the defaults.
+
+Brand assets must be publicly reachable. Browsers, CDNs, and the site's own configuration cache can keep the previous look for about a minute, so verify a saved change while signed out. Custom branding is license-dependent; the installed [Licensing](/docs/site-management/licensing/) page shows whether it is available, and without it the style options show an upgrade prompt.
 
 ## Registration and invitations
 
