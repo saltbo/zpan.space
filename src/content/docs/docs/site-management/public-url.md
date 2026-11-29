@@ -22,6 +22,8 @@ Complete the site settings before inviting users. The values on this page affect
 
 Under **Admin Console → Settings → Site identity**, enter the final HTTPS origin, such as `https://files.example.com`. Use only the scheme and hostname, plus a non-default port if required; do not include a path, query, or fragment.
 
+To clear the Public URL, leave the field empty and save. ZPan then uses the address the site is reached at, as on a fresh install. A value with a path, query, or fragment is rejected under the field.
+
 Public URL is used for share links, image URLs, WebDAV discovery, and other public addresses. Authentication callbacks prefer `BETTER_AUTH_URL` when it is configured. Keep both values aligned with the hostname users actually open.
 
 After changing the domain, update OAuth and OIDC callback URLs, bucket CORS origins, DNS, reverse-proxy rules, and email links. Then test in a private browser window so an existing administrator session does not hide a broken callback.
