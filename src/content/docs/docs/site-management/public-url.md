@@ -42,7 +42,7 @@ Use a short site name that remains readable in navigation, browser titles, sign-
 
 The sample next to the style options shows the chosen levels before you save. **Reset theme** returns the colours and every style option to the defaults.
 
-Brand assets must be publicly reachable. Browsers, CDNs, and the site's own configuration cache can keep the previous look for about a minute, so verify a saved change while signed out. Custom branding is license-dependent; the installed [Licensing](/docs/site-management/licensing/) page shows whether it is available, and without it the style options show an upgrade prompt.
+Brand assets must be publicly reachable. The administrator who saves sees the new look on their next page load. Other visitors get it within two minutes, while the site's configuration cache expires. Custom branding is license-dependent; the installed [Licensing](/docs/site-management/licensing/) page shows whether it is available, and without it the style options show an upgrade prompt.
 
 ## Registration and invitations
 
