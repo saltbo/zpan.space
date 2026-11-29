@@ -13,4 +13,6 @@ Add the address in Finder, Windows or a client such as Cyberduck or RaiDrive, th
 
 WebDAV operations consume the same space quota and follow the same roles as the web interface. A read-only team member cannot gain write access through WebDAV. Moving a large directory can involve many remote operations and should not be interrupted.
 
+Administrators can also serve WebDAV from a dedicated hostname; see [WebDAV domain](/docs/site-management/webdav-domain/).
+
 If authentication loops, confirm the WebDAV URL, HTTPS certificate, credential type, and server public URL. If browsing works but writes fail, check space role, quota, and storage logs. WebDAV is remote access, not an offline backup or full synchronization protocol.

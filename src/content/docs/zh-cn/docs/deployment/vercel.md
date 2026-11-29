@@ -30,7 +30,7 @@ pnpm exec vercel link
 | `VERCEL_ORG_ID` | 是 | 标识账号或 Team |
 | `VERCEL_PROJECT_ID` | 是 | 标识关联的 Project |
 | `TURSO_DATABASE_URL` | 是 | 持久化 libSQL 数据库地址 |
-| `TURSO_AUTH_TOKEN` | 是 | 数据库认证 |
+| `TURSO_AUTH_TOKEN` | 远程 Turso 必填 | 数据库认证；远程 URL 必填，`file:` 数据库可省略 |
 | `BETTER_AUTH_SECRET` | 否 | 稳定的会话签名密钥 |
 | `BETTER_AUTH_URL` | 否 | 最终 HTTPS Origin |
 | `TRUSTED_ORIGINS` | 否 | 需要时补充允许的 Origin |
@@ -49,6 +49,21 @@ curl https://your-project.vercel.app/api/health
 
 确认部署连接到正确的 Turso 数据库后，再注册首个管理员。
 
+## 构建产物与本地开发
+
+`pnpm build:vercel` 会把单页应用输出到 `dist/`，把 API 输出为一个 Vercel Function：`api/entry-vercel.js`（Node.js 22、512 MB、最长 30 秒）。由于 S3 客户端依赖 Node.js API，不支持 Edge Runtime。
+
+本地运行时，安装 Vercel CLI，并让 ZPan 使用本地 libSQL 文件：
+
+```sh
+cp deploy/vercel/vercel.json vercel.json
+TURSO_DATABASE_URL=file:./zpan.db \
+BETTER_AUTH_SECRET=$(openssl rand -base64 32) \
+vercel dev
+```
+
+启动后访问 `http://localhost:3000`。
+
 ## 绑定自定义域名
 
 在 **Project → Settings → Domains** 添加域名，或参考 Vercel 的[自定义域名文档](https://vercel.com/docs/domains/set-up-custom-domain)。随后把 `BETTER_AUTH_URL` 设置为最终 HTTPS Origin，按需更新 `TRUSTED_ORIGINS`，并重新部署。
@@ -63,14 +78,20 @@ Vercel 承载的是界面和 API，不会自动成为用户文件存储。进入
 
 ## 配置定时任务
 
-在 Vercel Project 中设置随机的 `REFRESH_CRON_SECRET`，再使用私有调度器发送：
+ZPan 每 6 小时刷新一次授权证书，每 10 分钟同步一次计量流量。先用 `openssl rand -hex 32` 生成密钥，在 **Project → Settings → Environment Variables** 中设置为 `REFRESH_CRON_SECRET` 并重新部署，然后由调度器调用下面的 Endpoint：
 
-| 周期 | Endpoint |
+| 周期 | 请求 |
 | --- | --- |
-| 每 6 小时 | `/api/licensing/refresh-cron?secret=YOUR_SECRET` |
-| 每 10 分钟 | `/api/licensing/traffic-sync-runs?secret=YOUR_SECRET` |
+| 每 6 小时 | `POST /api/internal/licensing/refresh-runs` |
+| 每 10 分钟 | `POST /api/internal/traffic-sync-runs` |
 
-Vercel 支持 [Cron Jobs](https://vercel.com/docs/cron-jobs)，但 Cron Path 会保存在项目配置中。不要把密钥直接写进 `vercel.json`；应使用受保护的包装 Endpoint，或把完整请求配置留在私有调度器中。
+每个请求都要携带 `Authorization: Bearer <REFRESH_CRON_SECRET>`。如果部署中没有设置 `REFRESH_CRON_SECRET`，两个 Endpoint 都会返回 `401`。不要把密钥放进 URL 查询参数。
+
+[Vercel Cron Jobs](https://vercel.com/docs/cron-jobs) 使用 `GET` 调用路径，而这两个 Endpoint 只接受 `POST`，因此不要在 `vercel.json` 的 `crons` 中配置它们。请使用能发送带自定义请求头的 `POST` 的外部调度器，例如定时触发的 GitHub Actions 工作流、cron-job.org 或其他 Cron 服务。
+
+## 套餐与费用
+
+Hobby 套餐免费，仅限个人非商业使用；商业使用需要按 Vercel [公平使用政策](https://vercel.com/docs/limits/fair-use-policy) 购买 Pro。Turso 免费版含 9 GB 总存储。Cloudflare R2 不收取出站流量费，适合作为 Bucket。
 
 ## 升级与排错
 

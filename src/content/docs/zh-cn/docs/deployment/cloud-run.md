@@ -24,7 +24,31 @@ sidebar:
 
 这些权限用于快速验证，生产环境应拆分构建与运行身份，只允许读取 ZPan 使用的 Secret，并把部署权限收敛到该服务涉及的 Project Resource。Google 建议使用 [Secret Manager 管理 Cloud Run Secret](https://cloud.google.com/run/docs/configuring/services/secrets)。
 
-如果 GitHub 尚未使用 Workload Identity Federation，再为部署身份创建 JSON Key。
+首次运行前先启用必要的 API（工作流不会替你启用）：
+
+```sh
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
+  secretmanager.googleapis.com containerregistry.googleapis.com
+```
+
+创建账号、授予上述五个角色并下载密钥：
+
+```sh
+gcloud iam service-accounts create zpan-deployer --display-name="ZPan Deployer"
+
+for role in roles/run.admin roles/cloudbuild.builds.editor \
+            roles/secretmanager.admin roles/iam.serviceAccountUser \
+            roles/storage.admin; do
+  gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+    --member="serviceAccount:zpan-deployer@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
+    --role="$role"
+done
+
+gcloud iam service-accounts keys create gcp-key.json \
+  --iam-account="zpan-deployer@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+```
+
+把 `gcp-key.json` 的内容填入 `GCP_SERVICE_ACCOUNT_KEY` Secret，然后删除本地文件。工作流使用该密钥完成认证。
 
 ## 配置 GitHub Secrets
 
@@ -35,17 +59,19 @@ sidebar:
 | `GCP_SERVICE_ACCOUNT_KEY` | 是 | 部署 Service Account JSON |
 | `GCP_PROJECT_ID` | 是 | 选择 Google Cloud Project |
 | `TURSO_DATABASE_URL` | 是 | 持久化 libSQL 数据库地址 |
-| `TURSO_AUTH_TOKEN` | 是 | 数据库认证 |
+| `TURSO_AUTH_TOKEN` | 远程 Turso 必填 | 数据库认证；远程 URL 必填，`file:` 数据库可省略 |
 | `BETTER_AUTH_SECRET` | 否 | 稳定的会话签名密钥 |
 | `BETTER_AUTH_URL` | 否 | 最终公开 HTTPS Origin |
 
-未填写时，工作流会自动生成并保存 `BETTER_AUTH_SECRET`。
+未填写时，工作流会自动生成 `BETTER_AUTH_SECRET` 并保存在 Secret Manager 中。更换前请先从 Google Cloud 控制台备份。
+
+`BETTER_AUTH_URL` 要等 Cloud Run 分配服务地址后才知道，所以首次部署不带它。部署完成后，工作流把真实地址保存为 `better-auth-url` Secret，并通过 `gcloud run services update --update-secrets` 挂到运行中的服务上，无需手动操作。绑定自定义域名后，把 `BETTER_AUTH_URL` 设为 GitHub Secret 并重新运行工作流，它的优先级高于自动生成的地址。
 
 ## 部署
 
-打开 **Actions → Deploy to Google Cloud Run → Run workflow**。选择靠近 Turso 数据库和主要用户的 Region；版本留空时部署最新正式 Release。
+打开 **Actions → Deploy to Google Cloud Run → Run workflow**。选择靠近 Turso 数据库和主要用户的 Region（默认 `us-central1`，例如 `europe-west1`）；版本留空时部署最新正式 Release。
 
-工作流会启用必要的 Google API、执行 Turso 迁移、保存 Secret、构建容器、部署 `deploy/cloud-run/service.yaml`、授予公开 Invoker 权限，并记录生成的服务地址。
+工作流会执行 Turso 迁移、保存 Secret、构建容器、部署 `deploy/cloud-run/service.yaml`、授予公开 Invoker 权限，并记录生成的服务地址。
 
 验证：
 
@@ -69,14 +95,53 @@ Cloud Run 容器文件系统和 Google Cloud Storage 都不会自动成为 ZPan 
 
 ## 配置定时任务
 
-设置 `REFRESH_CRON_SECRET`，然后用 Cloud Scheduler 发送带密钥的 `POST` 请求：
+ZPan 每 6 小时刷新一次授权证书，每 10 分钟同步一次计量流量。先用 `openssl rand -hex 32` 生成密钥并设置到服务上：
 
-| 周期 | Endpoint |
+```sh
+gcloud run services update zpan \
+  --region <your-region> \
+  --update-env-vars REFRESH_CRON_SECRET=<your-secret>
+```
+
+然后创建两个 [Cloud Scheduler](https://cloud.google.com/scheduler) 任务：
+
+```sh
+gcloud scheduler jobs create http zpan-license-refresh \
+  --schedule="0 */6 * * *" \
+  --uri="https://<your-cloud-run-url>/api/internal/licensing/refresh-runs" \
+  --http-method=POST \
+  --headers="Authorization=Bearer <your-secret>" \
+  --location=<your-region>
+
+gcloud scheduler jobs create http zpan-traffic-sync \
+  --schedule="*/10 * * * *" \
+  --uri="https://<your-cloud-run-url>/api/internal/traffic-sync-runs" \
+  --http-method=POST \
+  --headers="Authorization=Bearer <your-secret>" \
+  --location=<your-region>
+```
+
+请求如下：
+
+| 周期 | 请求 |
 | --- | --- |
-| 每 6 小时 | `/api/licensing/refresh-cron?secret=YOUR_SECRET` |
-| 每 10 分钟 | `/api/licensing/traffic-sync-runs?secret=YOUR_SECRET` |
+| 每 6 小时 | `POST /api/internal/licensing/refresh-runs` |
+| 每 10 分钟 | `POST /api/internal/traffic-sync-runs` |
 
-Google 提供[定时调用 Cloud Run](https://cloud.google.com/run/docs/triggering/using-scheduler) 的官方方案。ZPan 主服务本身是公开的，因此这两个应用 Endpoint 仍要使用随机密钥保护，并保持 Scheduler 配置私有。
+每个请求都要携带 `Authorization: Bearer <REFRESH_CRON_SECRET>`。如果部署中没有设置 `REFRESH_CRON_SECRET`，两个 Endpoint 都会返回 `401`。不要把密钥放进 URL 查询参数。
+
+## 冷启动、Manifest 与费用
+
+`min-instances` 为 `0`，闲置时不产生费用，代价是闲置后的第一个请求要等待约 1 到 3 秒的冷启动。如要消除冷启动并接受常驻计费，请在部署前把 `deploy/cloud-run/service.yaml` 中的 `autoscaling.knative.dev/minScale` 改为 `"1"`。
+
+工作流会把项目 ID 和镜像 Tag 代入 `deploy/cloud-run/service.yaml`，再执行 `gcloud run services replace`。`TURSO_AUTH_TOKEN` 与 `BETTER_AUTH_URL` 不在基础 Manifest 中，由工作流在部署后挂载。修改 Manifest 后可这样校验：
+
+```sh
+sed "s/PROJECT_ID/YOUR_PROJECT_ID/g" deploy/cloud-run/service.yaml | \
+  gcloud run services replace - --region us-central1 --dry-run
+```
+
+轻度使用可落在 Google 免费额度内（Cloud Run 200 万次请求、Cloud Build 每天 120 分钟、6 个活动 Secret Manager 版本），再加上 Turso 与 R2 的免费版。每次部署会触发一次 Cloud Build。
 
 ## 升级与排错
 

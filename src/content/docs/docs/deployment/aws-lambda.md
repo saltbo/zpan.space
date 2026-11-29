@@ -49,6 +49,32 @@ curl https://your-function-url/api/health
 
 The first account registered against a new database becomes the administrator.
 
+## Create the Turso database and deployment permissions
+
+Create the database in the [Turso dashboard](https://app.turso.tech), or with the CLI:
+
+```sh
+turso db create zpan
+turso db show zpan --url      # TURSO_DATABASE_URL
+turso db tokens create zpan   # TURSO_AUTH_TOKEN
+```
+
+The AWS credentials need Lambda, IAM, S3, and CloudFormation access plus `sts:GetCallerIdentity`. This broad policy is enough for a first deployment:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": ["lambda:*", "iam:*", "s3:*", "cloudformation:*"], "Resource": "*" },
+    { "Effect": "Allow", "Action": "sts:GetCallerIdentity", "Resource": "*" }
+  ]
+}
+```
+
+On the first run the workflow creates one S3 bucket named `zpan-sam-artifacts-<account>-<region>` for SAM deployment artifacts. Scope the `Resource` entries to that bucket and the `zpan` stack for production.
+
+S3 bucket credentials for user files are not GitHub Secrets. They are stored in the database and configured under **Admin Console → Storages** after the first deploy.
+
 ## Add a production domain
 
 A Lambda Function URL does not directly provide a custom domain. Keep the generated URL, or place the function behind an AWS service that supports your required custom-domain and TLS setup. When the public origin changes, update `BETTER_AUTH_URL`, redeploy, and set the same origin under **Admin Console → Settings → Site identity**.
@@ -63,14 +89,18 @@ Uploads and downloads use presigned URLs, so data moves between the browser and 
 
 ## Schedule maintenance jobs
 
-Lambda instances are not persistent. Configure EventBridge Scheduler, an external cron service, or another private scheduler to send authenticated `POST` requests:
+ZPan refreshes its license entitlement every 6 hours and syncs metered traffic every 10 minutes. A Lambda has no persistent process, so trigger both from outside. Generate a secret with `openssl rand -hex 32` and set it as `REFRESH_CRON_SECRET` in the Lambda environment (the SAM template or **Lambda → Configuration → Environment variables**). Then create two [EventBridge Scheduler](https://docs.aws.amazon.com/scheduler/latest/UserGuide/) schedules whose target is an HTTPS `POST` to the Function URL, using `rate(6 hours)` (or `0 */6 * * ? *`) and `rate(10 minutes)` (or `*/10 * * * ? *`):
 
-| Interval | Endpoint |
+| Interval | Request |
 | --- | --- |
-| Every 6 hours | `/api/licensing/refresh-cron?secret=YOUR_SECRET` |
-| Every 10 minutes | `/api/licensing/traffic-sync-runs?secret=YOUR_SECRET` |
+| Every 6 hours | `POST /api/internal/licensing/refresh-runs` |
+| Every 10 minutes | `POST /api/internal/traffic-sync-runs` |
 
-Set the same random value as `REFRESH_CRON_SECRET` in the Lambda environment. Keep it out of source control and scheduler logs.
+Send `Authorization: Bearer <REFRESH_CRON_SECRET>` with every request. If `REFRESH_CRON_SECRET` is not set on the deployment, both endpoints return `401`. Do not put the secret in a URL query string.
+
+## Cost
+
+Personal use fits inside the free tiers: Lambda includes 1M requests and 400,000 GB-seconds per month, a Function URL has no extra charge, the SAM artifacts are a small upload on each deploy, and Turso's free plan includes 9 GB of storage. The bucket you configure for user files is billed separately by its provider. ZPan adds no server-side bandwidth cost because file bytes go directly between browser and bucket.
 
 ## Operate and upgrade
 

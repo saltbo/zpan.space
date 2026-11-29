@@ -14,3 +14,5 @@ Give a key only the access required by the integration. Never place it in a publ
 When connecting an uploader or script, verify the ZPan base URL, then perform a disposable test operation. Confirm the returned file, owner or space, path, and public/private behavior. Rate limits, quotas, and edition restrictions still apply to API operations.
 
 Revoke unused keys and rotate any key that appears in logs or chat. Revocation stops future requests but cannot recall files already downloaded or public URLs already distributed. If a tool reports unauthorized access, first confirm the correct site URL and whether the key was copied with hidden whitespace before creating another credential.
+
+Tool-specific setup for PicGo, PicList, uPic, ShareX, and Flameshot is in [Image hosting](/docs/user-guide/image-hosting/#connect-an-uploader).

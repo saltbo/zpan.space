@@ -11,8 +11,8 @@ Cloudflare Workers is ZPan's primary deployment target. The application runs on 
 
 1. Fork [saltbo/zpan](https://github.com/saltbo/zpan).
 2. Copy the **Account ID** from the Cloudflare dashboard.
-3. Create a scoped API token with `Workers Scripts: Edit`, `D1: Edit`, and `R2 Storage: Edit`.
-4. Add `Transform Rules: Edit` for the target zone only if the workflow should configure a dedicated WebDAV hostname.
+3. Create a scoped API token with `Workers Scripts: Edit`, `D1: Edit`, `Workers KV Storage: Edit`, and `R2 Storage: Edit`. KV is needed for the cache namespace the workflow creates, and R2 for the avatar bucket.
+4. Add `Transform Rules: Edit` for the target zone only if the workflow should configure a dedicated WebDAV hostname (see below).
 
 Use a scoped token instead of the Global API Key so deployment access can be audited and revoked independently.
 
@@ -30,7 +30,7 @@ Keep `BETTER_AUTH_SECRET` stable. Rotating it invalidates existing sessions.
 
 Open **Actions → Deploy to Cloudflare Workers → Run workflow**. With no version selected, the workflow resolves the latest stable ZPan release rather than deploying upstream `main`.
 
-The first run creates or reuses the `zpan-db` D1 database, the archive queue, and the `zpan-public-images` avatar bucket. It then sets the authentication secret, applies migrations, builds the application, and deploys the Worker.
+The first run creates or reuses the `zpan-db` D1 database, a cache KV namespace, the archive queue, and the `zpan-public-images` avatar bucket. It then sets the authentication secret, applies migrations, builds the application, and deploys the Worker.
 
 Open the URL in the workflow summary. The first account registered on a new database becomes the administrator.
 
@@ -39,6 +39,16 @@ Open the URL in the workflow summary. The first account registered on a new data
 Attach a Custom Domain such as `files.example.com` under the Worker's **Settings → Domains & Routes**. Then open **Admin Console → Settings → Site identity** and set Public URL to the exact HTTPS origin.
 
 Public URL drives share links, image-hosting URLs, and WebDAV discovery. OAuth callbacks use the authentication origin serving the request. When the domain changes, update callback URLs in every OAuth provider too.
+
+## Optional: dedicated WebDAV hostname
+
+By default WebDAV is served at `https://files.example.com/dav/`. To also serve it at the root of its own hostname, enable WebDAV in the admin settings and make sure the token has `Transform Rules: Edit` for the zone. If you leave the WebDAV hostname blank, a primary Worker Custom Domain such as `files.example.com` produces `dav.files.example.com`. On each run the workflow attaches that derived hostname to the Worker, manages the root-to-`/dav` rewrite, verifies the WebDAV authentication challenge, and records the result in D1. Until verification succeeds, ZPan keeps advertising the `/dav/` endpoint. If the Worker has no primary Custom Domain, this step is skipped; if it has several, the deployment fails instead of guessing.
+
+The workflow automates only the derived `dav.` hostname. For a different hostname set in **Admin Console → Settings → WebDAV**, add that Worker Custom Domain and the rewrite yourself. Details are in [WebDAV domain](/docs/site-management/webdav-domain/).
+
+## Optional: image custom domains
+
+The deployment token is used only by GitHub Actions and Wrangler to deploy ZPan and manage its D1, KV, and R2 resources. Image custom domains (a ZPan Pro or Business feature) use a second, separate token: a zone-scoped provider token you enter later in **Admin Console → Settings → Image custom domains**. A running ZPan uses it to manage Cloudflare for SaaS hostnames, and it needs no D1 or R2 permissions. Do not reuse the deployment token for it. See [Image custom domains](/docs/site-management/image-custom-domains/).
 
 ## Add file storage
 

@@ -29,6 +29,10 @@ az ad sp create-for-rbac \
 
 把完整 JSON 输出保存为 `AZURE_CREDENTIALS`。订阅级 Contributor 适合快速验证，但生产权限过宽。建议先创建专用 Resource Group，再把 Service Principal 收敛到该范围。
 
+前置条件：Azure 订阅，以及 Azure CLI 2.50 或更高版本。Azure Functions Core Tools v4 由工作流自行安装。
+
+`az ad sp create-for-rbac --sdk-auth` 会输出一个 JSON 对象，包含 `clientId`、`clientSecret`、`subscriptionId`、`tenantId` 和各 Azure Endpoint URL。请复制整个对象，而不是只复制 Client Secret。
+
 ## 配置 GitHub Secrets
 
 添加：
@@ -56,6 +60,8 @@ curl https://your-function-app.azurewebsites.net/api/health
 
 新数据库中注册的第一个账号会成为管理员。
 
+手动触发时有三个输入：`resource_group`（默认 `zpan-rg`，不存在时自动创建）、`location`（默认 `eastus`）和 `version`（如 `v2.5.0` 的 Release Tag，留空表示最新版）。该工作流在上游 `saltbo/zpan` 仓库中不会执行，只在你的 Fork 中运行。它依次检查 Secret、解析 Release、用 Bicep 创建资源组、Storage Account、Consumption 计划和 Function App，用 `pnpm build:azure` 构建，对 Turso 执行 `pnpm db:migrate:node`，通过 `func azure functionapp publish` 发布，仅在 `BETTER_AUTH_SECRET` 尚不存在时生成它，最后把真实主机名写入 `APP_URL`。因为 Bicep 是创建或更新语义，重复运行是安全的。
+
 ## 添加自定义域名
 
 在 Function App 的 **Custom domains** 中绑定域名。TLS 生效后更新 App Settings：
@@ -76,14 +82,36 @@ REFRESH_CRON_SECRET=替换为随机密钥
 
 ## 配置定时任务
 
-使用 Azure Timer Trigger、Logic App 或其他私有调度器发送 `POST` 请求：
+ZPan 每 6 小时刷新一次授权证书，每 10 分钟同步一次计量流量。先用 `openssl rand -hex 32` 生成密钥，并设置为应用设置（门户：**Function App → Configuration → Application settings**；CLI：）：
 
-| 周期 | Endpoint |
+```sh
+az functionapp config appsettings set \
+  --name <your-function-app> \
+  --resource-group <your-rg> \
+  --settings REFRESH_CRON_SECRET=<your-secret>
+```
+
+然后使用 [Azure Logic App](https://learn.microsoft.com/en-us/azure/logic-apps/)、[Timer Trigger](https://learn.microsoft.com/azure/azure-functions/functions-bindings-timer) 函数或其他私有调度器，按 `0 */6 * * *` 和 `*/10 * * * *` 的周期调用 Function App：
+
+| 周期 | 请求 |
 | --- | --- |
-| 每 6 小时 | `/api/licensing/refresh-cron?secret=YOUR_SECRET` |
-| 每 10 分钟 | `/api/licensing/traffic-sync-runs?secret=YOUR_SECRET` |
+| 每 6 小时 | `POST /api/internal/licensing/refresh-runs` |
+| 每 10 分钟 | `POST /api/internal/traffic-sync-runs` |
 
-Azure 提供 [Timer Trigger](https://learn.microsoft.com/zh-cn/azure/azure-functions/functions-bindings-timer) 处理周期任务。无论使用哪种调度器，请确保密钥等于 `REFRESH_CRON_SECRET`，且不被提交到仓库。
+每个请求都要携带 `Authorization: Bearer <REFRESH_CRON_SECRET>`。如果部署中没有设置 `REFRESH_CRON_SECRET`，两个 Endpoint 都会返回 `401`。不要把密钥放进 URL 查询参数。
+
+## 本地运行
+
+连接 Turso 数据库运行：
+
+```sh
+TURSO_DATABASE_URL=libsql://your-db.turso.io \
+TURSO_AUTH_TOKEN=your-token \
+BETTER_AUTH_SECRET=$(openssl rand -base64 32) \
+pnpm dev:node
+```
+
+如需模拟 Azure Functions，先运行 `pnpm build:azure`，再在 `azure-functions/` 目录执行 `func start`。这需要 Azure Functions Core Tools v4，并在环境变量或本地 `.env` 中提供上述三个变量。
 
 ## 升级与排错
 
