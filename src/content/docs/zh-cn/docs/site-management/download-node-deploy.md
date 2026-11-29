@@ -60,7 +60,7 @@ Stremio 插件通过 [StremThru](/zh-cn/docs/user-guide/stremthru/) 添加的种
 | `downloader.stream.download_limit` | `ZPAN_DOWNLOADER_STREAM_DOWNLOAD_LIMIT` | 不限 |
 | `downloader.stream.upload_limit` | `ZPAN_DOWNLOADER_STREAM_UPLOAD_LIMIT` | 不限 |
 
-配置引擎的限速对流式引擎不生效。官方 Compose 文件只发布 BitTorrent 端口；希望流式引擎接受入站连接时，也要发布流式端口。开启保种并配置了 qBittorrent 时，StremThru 种子下载完成后会交给 qBittorrent 继续保种。
+配置引擎的限速对流式引擎不生效。官方 Compose 文件只发布 BitTorrent 端口；希望流式引擎接受入站连接时，也要发布流式端口。开启保种时，StremThru 种子下载完成后会交给已配置的 qBittorrent 或 Aria2，在保种限制内继续保种。Aria2 会校验磁盘上已有的文件，不会重新下载。两者都没有配置的下载器会保留文件，但不保种。
 
 所有引擎都会给每个种子添加 Tracker 列表。默认从 `https://cf.trackerslist.com/best.txt` 获取，每 12 小时刷新一次。设置 `ZPAN_DOWNLOADER_BT_TRACKER_LIST_URL` 可改用其他列表；设置 `ZPAN_DOWNLOADER_BT_TRACKERS`（用逗号或换行分隔）可直接替换它。
 
