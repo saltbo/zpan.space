@@ -22,6 +22,8 @@ sidebar:
 
 进入 **管理控制台 → 设置 → 站点标识**，填写最终 HTTPS Origin，例如 `https://files.example.com`。只填写 Scheme、Host，以及确有需要的非默认端口，不要包含路径、Query 或 Fragment。
 
+要清除 Public URL，将该字段留空后保存。ZPan 随后使用站点被访问时的地址，与全新安装时相同。带路径、Query 或 Fragment 的值会在字段下方提示错误，不会保存。
+
 Public URL 用于分享链接、图床地址、WebDAV Discovery 等公开地址。认证 Callback 在配置 `BETTER_AUTH_URL` 时优先使用该值。两者都应与用户真正访问的域名一致。
 
 更换域名后，同步更新 OAuth/OIDC Callback、Bucket CORS Origin、DNS、反向代理规则和邮件链接。然后在无痕窗口测试，避免现有管理员会话掩盖 Callback 错误。
