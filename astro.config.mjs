@@ -227,6 +227,7 @@ export default defineConfig({
 						'版本与功能对照',
 						'docs/reference/editions',
 					),
+					sidebarLink('Earn Pro for free', '免费获得 Pro', 'docs/reference/earn-pro'),
 				]),
 			],
 		}),
