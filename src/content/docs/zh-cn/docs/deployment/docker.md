@@ -111,6 +111,7 @@ docker compose logs -f downloader
 - **任务文件：** 取消任务会删除其本地文件；上传前失败的下载同样会释放文件；暂停、挂起、中断和上传失败的任务会保留文件以便恢复。如果保种记录写入失败（例如磁盘已满），已上传的本地副本会被立即清理。
 - **BitTorrent 端口：** Compose 文件同时发布 TCP 和 UDP 监听端口（宿主机端口为 `ZPAN_BT_PORT`，默认 `6881`；容器内为 `ZPAN_DOWNLOADER_BT_LISTEN_PORT`）。要有效保种，请保持该端口可从互联网访问；同一主机上的多个下载器需要使用不同的 `ZPAN_BT_PORT`。
 - **下载引擎：** 镜像只内置 aria2，`ZPAN_DOWNLOADER_ENGINE=auto` 会启动它。要使用 qBittorrent，请自行运行并设置 `ZPAN_DOWNLOADER_ENGINE=qbittorrent` 与 `ZPAN_DOWNLOADER_QBITTORRENT_URL`，再提供 `ZPAN_DOWNLOADER_QBITTORRENT_USERNAME`/`ZPAN_DOWNLOADER_QBITTORRENT_PASSWORD` 或 `ZPAN_DOWNLOADER_QBITTORRENT_API_KEY`。未提供 URL 时会启动失败，因为镜像中没有 `qbittorrent-nox`。
+- **Tracker：** 所有引擎（包括内置的流式引擎）都会给每个种子加上一份共享的 tracker 列表，没有 tracker 的磁力链接也能在 DHT 之外找到节点。列表来自 `ZPAN_DOWNLOADER_BT_TRACKER_LIST_URL`（`downloader.bt_tracker_list_url`，默认 `https://cf.trackerslist.com/best.txt`，每行一个 tracker），启动时拉取，之后每 12 小时拉取一次；拉取失败时继续使用上一次拉到的列表，或内置的小列表。如需使用固定列表，把 `ZPAN_DOWNLOADER_BT_TRACKERS`（`downloader.bt_trackers`）设为以逗号或换行分隔的 tracker，此时不再拉取 URL。
 - **主机名：** 挂载 `/etc/hostname:/host/etc/hostname:ro`，首次注册时就会使用宿主机名，而不是容器自动生成的名称。
 - **停止：** 收到第一个 `SIGTERM` 或 `SIGINT` 后，下载器不再接收新任务；正在下载的任务会被标记为中断，下次启动时恢复。进行中的上传有 `ZPAN_DOWNLOADER_SHUTDOWN_TIMEOUT`（默认 `5m`）时间完成，超时后下次启动会从本地文件重新上传。第二次信号会立即停止。容器运行时必须等待比它更长的时间：Compose 文件设置了 `stop_grace_period: 6m`，`docker run` 使用 `--stop-timeout 360`，systemd 使用 `TimeoutStopSec=6min`。
 
