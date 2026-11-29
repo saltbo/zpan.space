@@ -12,6 +12,7 @@ Each row shows the torrent's **Name** and infoHash, **Size** and file count, **H
 | Status | Meaning |
 | --- | --- |
 | Downloading | A downloader is uploading it |
+| Stopped | Its download was canceled, failed or deleted, and nothing has changed for an hour. The next download of it takes it over |
 | Verifying | Its pieces are being checked against the infoHash |
 | Ready | Verified, and available to every workspace by instant transfer |
 | Invalid | Its bytes failed verification. It is never given to another workspace |
@@ -19,7 +20,7 @@ Each row shows the torrent's **Name** and infoHash, **Size** and file count, **H
 
 Verification is **Full** or **Sampled** once a torrent passes.
 
-A torrent is held while a drive file points at it, including a file in the trash, or while a workspace's Torrents list holds it. **Evict** deletes an unheld torrent's files from storage; a later request downloads it again. Evicting is refused while the torrent is held, downloading, or verifying.
+A torrent is held while a drive file points at it, including a file in the trash, or while a workspace's Torrents list holds it. **Evict** deletes an unheld torrent's files from storage; a later request downloads it again. Evicting is refused while the torrent is held, downloading, or verifying; a stopped torrent can be evicted once nothing holds it.
 
 ## Retention and capacity
 
