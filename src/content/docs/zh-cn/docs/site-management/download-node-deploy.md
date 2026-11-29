@@ -40,12 +40,12 @@ downloader:
 
 使用 Docker 时可以设置 `ZPAN_DOWNLOADER_SCRAPE_ENABLED=true`、`ZPAN_DOWNLOADER_SCRAPE_TMDB_TOKEN` 和 `ZPAN_DOWNLOADER_SCRAPE_LANGUAGE`。
 
-- **Token：**使用 TMDB API Read Access Token（v4），不是旧版 API Key。开启刮削但没有 Token 时，下载器会在启动时退出。ZPan 服务端不保存这个 Token。
-- **语言：**TMDB 语言标签，例如 `en-US` 或 `zh-CN`，默认 `en-US`。片名、简介和 `.nfo` 文件都使用该语言。搜索时先用该语言，再用英文。
-- **网络：**节点无法访问 `api.themoviedb.org` 或 `image.tmdb.org` 时，把 `tmdb_api_url` 和 `tmdb_image_url` 指向镜像，或设置标准的 `HTTPS_PROXY` 变量。
-- **匹配：**优先使用下载内容中带 TMDB ID 的 `.nfo`，其次是任务上的 `tmdb:` 或 `imdb:` 标签，最后按解析出的片名和年份搜索。搜索结果必须片名接近、续集编号相同、年份相差不超过一年。不带年份的名称只会匹配明显占主导的知名电影。
-- **回退：**没有匹配结果、任务包含多部电影或多部剧的剧集，或 TMDB 出错时，下载会像以前一样不刮削直接上传，任务照常完成，任务动态中会显示刮削失败。
-- **本地文件：**刮削不会重命名或新增本地下载目录中的文件，不影响保种。
+- **Token**：使用 TMDB API Read Access Token（v4），不是旧版 API Key。开启刮削但没有 Token 时，下载器会在启动时退出。ZPan 服务端不保存这个 Token。
+- **语言**：TMDB 语言标签，例如 `en-US` 或 `zh-CN`，默认 `en-US`。片名、简介和 `.nfo` 文件都使用该语言。搜索时先用该语言，再用英文。
+- **网络**：节点无法访问 `api.themoviedb.org` 或 `image.tmdb.org` 时，把 `tmdb_api_url` 和 `tmdb_image_url` 指向镜像，或设置标准的 `HTTPS_PROXY` 变量。
+- **匹配**：优先使用下载内容中带 TMDB ID 的 `.nfo`，其次是任务上的 `tmdb:` 或 `imdb:` 标签，最后按解析出的片名和年份搜索。搜索结果必须片名接近、续集编号相同、年份相差不超过一年。不带年份的名称只会匹配明显占主导的知名电影。
+- **回退**：没有匹配结果、任务包含多部电影或多部剧的剧集，或 TMDB 出错时，下载会像以前一样不刮削直接上传，任务照常完成，任务动态中会显示刮削失败。
+- **本地文件**：刮削不会重命名或新增本地下载目录中的文件，不影响保种。
 
 ## 种子与流式播放
 

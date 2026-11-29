@@ -29,7 +29,7 @@ In MediaFusion's configuration, choose StremThru as the streaming provider and f
 
 | MediaFusion field | Value |
 | --- | --- |
-| **API Token** | `https://files.example.com/stremthru|torbox:<key>`, the MediaFusion API Token from the key dialog |
+| **API Token** | `https://files.example.com/stremthru\|torbox:<key>`, the MediaFusion API Token from the key dialog |
 | **Backend Store** | Leave it unselected |
 | **Service URL** | Leave it empty; MediaFusion does not use it |
 

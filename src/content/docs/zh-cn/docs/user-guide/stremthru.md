@@ -29,7 +29,7 @@ StremThru Key 只能用于 StremThru API，不能读取文件、使用 WebDAV �
 
 | MediaFusion 字段 | 填写内容 |
 | --- | --- |
-| **API Token** | `https://files.example.com/stremthru|torbox:<key>`，即 Key 对话框中的 MediaFusion API Token |
+| **API Token** | `https://files.example.com/stremthru\|torbox:<key>`，即 Key 对话框中的 MediaFusion API Token |
 | **Backend Store** | 保持不选 |
 | **Service URL** | 留空，MediaFusion 不使用该字段 |
 
