@@ -129,6 +129,16 @@ export default defineConfig({
 						'docs/site-management/oauth',
 					),
 					sidebarLink('Object storage', '对象存储', 'docs/site-management/storage'),
+					sidebarLink(
+						'Image custom domains',
+						'图床自定义域名',
+						'docs/site-management/image-custom-domains',
+					),
+					sidebarLink(
+						'WebDAV domain',
+						'WebDAV 域名',
+						'docs/site-management/webdav-domain',
+					),
 					sidebarLink('User management', '用户管理', 'docs/site-management/users'),
 					sidebarLink('Team management', '团队管理', 'docs/site-management/teams'),
 					sidebarLink(

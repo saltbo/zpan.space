@@ -13,6 +13,16 @@ Fork [saltbo/zpan](https://github.com/saltbo/zpan), create a Netlify site, and c
 
 The official `netlify.toml` redirects API traffic to the ZPan Function and includes migration files in its bundle. Use the repository configuration rather than recreating the routes in the dashboard.
 
+Create the Netlify site once, either in the dashboard (**Add new site → Deploy manually**) or with the CLI:
+
+```sh
+pnpm add --global netlify-cli
+netlify login
+netlify sites:create --name my-zpan
+```
+
+Create the personal access token under [User settings → Applications](https://app.netlify.com/user/applications). Create the Turso database in its [dashboard](https://app.turso.tech) or with `turso db create zpan`, `turso db show zpan --url`, and `turso db tokens create zpan`.
+
 ## Configure GitHub Secrets
 
 Add these repository secrets:
@@ -61,14 +71,34 @@ File bytes travel directly between browser and S3 via presigned URLs, rather tha
 
 ## Schedule maintenance jobs
 
-Use an external scheduler or an additional Netlify Scheduled Function to send authenticated `POST` requests:
+ZPan refreshes its license entitlement every 6 hours and syncs metered traffic every 10 minutes. Generate a secret with `openssl rand -hex 32`, then set it with the Functions scope:
 
-| Interval | Endpoint |
+```sh
+netlify env:set REFRESH_CRON_SECRET <your-secret> --context production
+```
+
+Redeploy, then call these endpoints from a [Netlify Scheduled Function](https://docs.netlify.com/functions/scheduled-functions/) or an external cron service such as cron-job.org:
+
+| Interval | Request |
 | --- | --- |
-| Every 6 hours | `/api/licensing/refresh-cron?secret=YOUR_SECRET` |
-| Every 10 minutes | `/api/licensing/traffic-sync-runs?secret=YOUR_SECRET` |
+| Every 6 hours | `POST /api/internal/licensing/refresh-runs` |
+| Every 10 minutes | `POST /api/internal/traffic-sync-runs` |
 
-The request secret must match `REFRESH_CRON_SECRET`. Keep scheduler URLs and logs private.
+Send `Authorization: Bearer <REFRESH_CRON_SECRET>` with every request. If `REFRESH_CRON_SECRET` is not set on the deployment, both endpoints return `401`. Do not put the secret in a URL query string.
+
+## Run migrations manually
+
+The workflow migrates automatically. To run them yourself against Turso:
+
+```sh
+TURSO_DATABASE_URL=libsql://your-db.turso.io \
+TURSO_AUTH_TOKEN=your-token \
+pnpm db:migrate:node
+```
+
+## Free-tier limits
+
+Netlify's free plan includes 125,000 function invocations and 100 GB of bandwidth per month. Turso's free plan includes 9 GB of storage, 1 billion row reads, and 25 million row writes per month. Netlify Pro and Turso Scaler are the upgrade paths when personal use outgrows them.
 
 ## Upgrade and troubleshoot
 

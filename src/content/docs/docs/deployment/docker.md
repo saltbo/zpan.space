@@ -78,6 +78,22 @@ environment:
 
 When `TURSO_DATABASE_URL` is present, `DATABASE_URL` is ignored. Migrations run automatically at container startup in both modes.
 
+## Image tags
+
+Images are published to `ghcr.io/saltbo/zpan`; omitting the tag resolves to `latest`. A CLI-only downloader variant uses the matching `-cli` suffix.
+
+| Tag | Built from | Use for |
+| --- | --- | --- |
+| `latest`, `2.6.1`, `2.6`, `2` | Release tags | Production; stable and version-pinned |
+| `dev` | `main` after CI passes, on every push | Trying the newest code |
+| `nightly` | `main`, rebuilt daily without cache | Newest code plus fresh base-image security patches |
+
+`dev` and `nightly` move and are unreviewed. Do not pin production to them.
+
+## Auth secret and rotation
+
+`BETTER_AUTH_SECRET` is required and must stay stable because ZPan encrypts its OAuth signing keys with it. To rotate it, keep `BETTER_AUTH_SECRET` unchanged and add `BETTER_AUTH_SECRETS=<version>:<secret>,...`, current version first. To adopt versioning without signing anyone out, first set `1:<current BETTER_AUTH_SECRET value>`; a later rotation becomes `2:<new>,1:<old>`. Keep an old version listed until nothing encrypted with it remains. Session cookies are signed with the current version only, so changing it signs users out once.
+
 ## Downloader
 
 The official Compose file includes the optional downloader. On first start, inspect its logs:
@@ -87,6 +103,36 @@ docker compose logs -f downloader
 ```
 
 Open the displayed device-authorization URL as an administrator and approve the node. Its token, active downloads, and retained seed files live in the `downloader-data` volume.
+
+### Downloader details
+
+- **Pointing at ZPan:** to run only a downloader on another machine, use `ZPAN_SERVER_URL=https://your-zpan.example.com docker compose -f docker-compose.downloader.yml up -d`.
+- **Seed cache:** `ZPAN_DOWNLOADER_SEED_CACHE_LIMIT` (default `10GB`) caps retained BitTorrent seeds; the oldest are cleaned first. It is not a hard volume quota, and active downloads are never deleted mid-task.
+- **Task files:** canceling a task removes its local files. Downloads that fail before uploading also release them. Paused, suspended, interrupted, and failed-upload tasks keep files so they can resume. If saving the seed record fails, for example on a full disk, the uploaded local copy is cleaned immediately.
+- **BitTorrent port:** the compose files publish the listen port for TCP and UDP (`ZPAN_BT_PORT` for the host side, default `6881`; `ZPAN_DOWNLOADER_BT_LISTEN_PORT` inside the container). Keep it reachable from the internet for effective seeding, and give each downloader on one host a different `ZPAN_BT_PORT`.
+- **Engine:** the image bundles aria2 only, and `ZPAN_DOWNLOADER_ENGINE=auto` starts it. To use qBittorrent, run it yourself and set `ZPAN_DOWNLOADER_ENGINE=qbittorrent` with `ZPAN_DOWNLOADER_QBITTORRENT_URL` plus either `ZPAN_DOWNLOADER_QBITTORRENT_USERNAME`/`ZPAN_DOWNLOADER_QBITTORRENT_PASSWORD` or `ZPAN_DOWNLOADER_QBITTORRENT_API_KEY`. Without a URL it fails to start because the image has no `qbittorrent-nox`.
+- **Host name:** mount `/etc/hostname:/host/etc/hostname:ro` so first-time registration uses the host machine name instead of the container's generated one.
+- **Shutdown:** on the first `SIGTERM` or `SIGINT` the downloader stops taking tasks; running downloads are reported interrupted and resume on the next start. Uploads in flight get `ZPAN_DOWNLOADER_SHUTDOWN_TIMEOUT` (default `5m`) to finish, then are re-uploaded from the local file on the next start. A second signal stops at once. The container runtime must wait longer than that: the compose files set `stop_grace_period: 6m`, use `--stop-timeout 360` with `docker run`, or `TimeoutStopSec=6min` under systemd.
+
+## WebDAV on a dedicated hostname
+
+To serve WebDAV at the root of a dedicated hostname, enable WebDAV in the admin settings, set the site's Public URL, and route `dav.<public-hostname>` to ZPan while internally prefixing each path with `/dav`. See [WebDAV domain](/docs/site-management/webdav-domain/) for the exact proxy contract.
+
+## Licensing and traffic sync
+
+The Docker container is a persistent Node.js process, so the 6-hour license refresh and 10-minute traffic sync run on built-in timers and need no external cron. If you want to trigger them yourself, for example right after a plan change, set `REFRESH_CRON_SECRET` and call `POST /api/internal/licensing/refresh-runs` and `POST /api/internal/traffic-sync-runs` with `Authorization: Bearer <REFRESH_CRON_SECRET>`. Without the variable both return `401`.
+
+## Run Turso migrations manually
+
+Migrations normally run at startup. To run them yourself:
+
+```sh
+TURSO_DATABASE_URL=libsql://your-db.turso.io \
+TURSO_AUTH_TOKEN=your-token \
+pnpm db:migrate:node
+```
+
+`TURSO_AUTH_TOKEN` is required for remote URLs and may be omitted only for local `file:` libSQL URLs. Create a token with `turso db tokens create your-db-name` or in the [Turso dashboard](https://app.turso.tech).
 
 ## Upgrade and back up
 

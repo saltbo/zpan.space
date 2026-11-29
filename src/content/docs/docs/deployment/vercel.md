@@ -30,7 +30,7 @@ Add these under **Settings → Secrets and variables → Actions**:
 | `VERCEL_ORG_ID` | Yes | Identifies the account or team |
 | `VERCEL_PROJECT_ID` | Yes | Identifies the linked project |
 | `TURSO_DATABASE_URL` | Yes | Persistent libSQL database URL |
-| `TURSO_AUTH_TOKEN` | Yes | Database authentication |
+| `TURSO_AUTH_TOKEN` | Remote Turso | Database authentication; required for remote URLs, optional for `file:` databases |
 | `BETTER_AUTH_SECRET` | No | Stable session-signing secret |
 | `BETTER_AUTH_URL` | No | Final HTTPS origin |
 | `TRUSTED_ORIGINS` | No | Additional allowed origins when required |
@@ -49,6 +49,21 @@ curl https://your-project.vercel.app/api/health
 
 Register the first administrator only after you have confirmed that the deployment points to the intended Turso database.
 
+## Build output and local development
+
+`pnpm build:vercel` produces the single-page application in `dist/` and the API as one Vercel Function at `api/entry-vercel.js` (Node.js 22, 512 MB, 30-second maximum duration). The Edge runtime is not supported because the S3 client needs Node.js APIs.
+
+To run locally, install the Vercel CLI and point ZPan at a local libSQL file:
+
+```sh
+cp deploy/vercel/vercel.json vercel.json
+TURSO_DATABASE_URL=file:./zpan.db \
+BETTER_AUTH_SECRET=$(openssl rand -base64 32) \
+vercel dev
+```
+
+The app is then available at `http://localhost:3000`.
+
 ## Use a custom domain
 
 Add the domain in **Project → Settings → Domains** or follow Vercel's [custom-domain guide](https://vercel.com/docs/domains/set-up-custom-domain). Then set `BETTER_AUTH_URL` to the exact HTTPS origin, update `TRUSTED_ORIGINS` if used, and redeploy.
@@ -63,14 +78,20 @@ The browser uploads directly with a presigned URL, so Vercel Function request-si
 
 ## Schedule maintenance jobs
 
-Set a random `REFRESH_CRON_SECRET` in the Vercel project, then use a private scheduler to make these `POST` requests:
+ZPan refreshes its license entitlement every 6 hours and syncs metered traffic every 10 minutes. Generate a secret with `openssl rand -hex 32`, set it as `REFRESH_CRON_SECRET` under **Project → Settings → Environment Variables**, redeploy, and call these endpoints from a scheduler:
 
-| Interval | Endpoint |
+| Interval | Request |
 | --- | --- |
-| Every 6 hours | `/api/licensing/refresh-cron?secret=YOUR_SECRET` |
-| Every 10 minutes | `/api/licensing/traffic-sync-runs?secret=YOUR_SECRET` |
+| Every 6 hours | `POST /api/internal/licensing/refresh-runs` |
+| Every 10 minutes | `POST /api/internal/traffic-sync-runs` |
 
-Vercel also supports [Cron Jobs](https://vercel.com/docs/cron-jobs), but cron paths are stored in project configuration. Do not commit a secret in `vercel.json`; use a protected wrapper endpoint or a scheduler whose request configuration remains private.
+Send `Authorization: Bearer <REFRESH_CRON_SECRET>` with every request. If `REFRESH_CRON_SECRET` is not set on the deployment, both endpoints return `401`. Do not put the secret in a URL query string.
+
+[Vercel Cron Jobs](https://vercel.com/docs/cron-jobs) invoke paths with `GET`, and these endpoints accept only `POST`, so do not use `crons` in `vercel.json` for them. Use an external scheduler that can send a `POST` with a custom header, such as a scheduled GitHub Actions workflow, cron-job.org, or another cron service.
+
+## Plans and cost
+
+The Hobby plan is free for personal, non-commercial use. Commercial use requires Vercel Pro under Vercel's [fair-use policy](https://vercel.com/docs/limits/fair-use-policy). Turso's free plan includes 9 GB of total storage. Cloudflare R2 is a good bucket choice because it charges no egress fees.
 
 ## Upgrade and troubleshoot
 

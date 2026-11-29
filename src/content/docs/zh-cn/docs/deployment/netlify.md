@@ -13,6 +13,16 @@ Fork [saltbo/zpan](https://github.com/saltbo/zpan)，创建 Netlify Site 与 Tur
 
 官方 `netlify.toml` 已经把 API 请求转发到 ZPan Function，并把迁移文件包含在 Function Bundle 中。请直接使用仓库配置，不要在 Dashboard 中重复创建路由。
 
+Netlify 站点只需创建一次，可在控制台（**Add new site → Deploy manually**）或使用 CLI：
+
+```sh
+pnpm add --global netlify-cli
+netlify login
+netlify sites:create --name my-zpan
+```
+
+Personal Access Token 在 [User settings → Applications](https://app.netlify.com/user/applications) 创建。Turso 数据库可在其[控制台](https://app.turso.tech)创建，也可使用 `turso db create zpan`、`turso db show zpan --url` 和 `turso db tokens create zpan`。
+
 ## 配置 GitHub Secrets
 
 添加以下 Repository Secrets：
@@ -61,14 +71,34 @@ Netlify 的部署存储不是 ZPan 对象存储。进入 **管理控制台 → �
 
 ## 配置定时任务
 
-使用外部调度器，或另写一个 Netlify Scheduled Function，发送带密钥的 `POST` 请求：
+ZPan 每 6 小时刷新一次授权证书，每 10 分钟同步一次计量流量。先用 `openssl rand -hex 32` 生成密钥，再以 Functions 作用域设置：
 
-| 周期 | Endpoint |
+```sh
+netlify env:set REFRESH_CRON_SECRET <your-secret> --context production
+```
+
+重新部署后，通过 [Netlify Scheduled Function](https://docs.netlify.com/functions/scheduled-functions/) 或 cron-job.org 等外部 Cron 服务调用下面的 Endpoint：
+
+| 周期 | 请求 |
 | --- | --- |
-| 每 6 小时 | `/api/licensing/refresh-cron?secret=YOUR_SECRET` |
-| 每 10 分钟 | `/api/licensing/traffic-sync-runs?secret=YOUR_SECRET` |
+| 每 6 小时 | `POST /api/internal/licensing/refresh-runs` |
+| 每 10 分钟 | `POST /api/internal/traffic-sync-runs` |
 
-请求密钥必须等于 `REFRESH_CRON_SECRET`。不要公开调度器 URL 和请求日志。
+每个请求都要携带 `Authorization: Bearer <REFRESH_CRON_SECRET>`。如果部署中没有设置 `REFRESH_CRON_SECRET`，两个 Endpoint 都会返回 `401`。不要把密钥放进 URL 查询参数。
+
+## 手动执行迁移
+
+工作流会自动迁移。如需自行对 Turso 执行：
+
+```sh
+TURSO_DATABASE_URL=libsql://your-db.turso.io \
+TURSO_AUTH_TOKEN=your-token \
+pnpm db:migrate:node
+```
+
+## 免费额度
+
+Netlify 免费版每月含 125,000 次函数调用和 100 GB 带宽；Turso 免费版含 9 GB 存储、每月 10 亿行读取和 2,500 万行写入。个人使用超出后可升级到 Netlify Pro 或 Turso Scaler。
 
 ## 升级与排错
 

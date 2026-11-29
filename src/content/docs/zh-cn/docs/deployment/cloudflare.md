@@ -15,8 +15,9 @@ Cloudflare Workers 是 ZPan 的首选部署方式。它不要求你维护 VPS：
 4. 创建一个 API Token。部署工作流至少需要：
    - `Workers Scripts: Edit`
    - `D1: Edit`
-   - `R2 Storage: Edit`
-5. 如果你还希望工作流自动配置独立的 WebDAV 子域名，再增加目标 Zone 的 `Transform Rules: Edit` 权限。
+   - `Workers KV Storage: Edit`（工作流会创建缓存 KV 命名空间）
+   - `R2 Storage: Edit`（用于创建头像 Bucket）
+5. 如果你还希望工作流自动配置独立的 WebDAV 子域名，再增加目标 Zone 的 `Transform Rules: Edit` 权限（见下文）。
 
 不要使用 Global API Key。单独创建 Token，权限更容易审计和撤销。
 
@@ -38,7 +39,7 @@ Cloudflare Workers 是 ZPan 的首选部署方式。它不要求你维护 VPS：
 
 首次运行会自动完成这些工作：
 
-1. 创建或复用 `zpan-db` D1 数据库。
+1. 创建或复用 `zpan-db` D1 数据库和缓存 KV 命名空间。
 2. 创建压缩任务使用的 Queue。
 3. 创建保存头像的 `zpan-public-images` R2 Bucket。
 4. 设置认证密钥并执行数据库迁移。
@@ -51,6 +52,16 @@ Cloudflare Workers 是 ZPan 的首选部署方式。它不要求你维护 VPS：
 在 Worker 的 **Settings → Domains & Routes** 中添加 Custom Domain，例如 `files.example.com`。随后进入 ZPan **管理控制台 → 设置 → 站点标识**，把 Public URL 改成完全一致的 `https://files.example.com`。
 
 Public URL 不只是展示字段，分享链接、图床地址与 WebDAV 地址都会依赖它。OAuth Callback 使用认证服务实际运行的域名；域名切换后，也要同步检查每个提供商中的 Callback URL。
+
+## 可选：独立的 WebDAV 主机名
+
+WebDAV 默认位于 `https://files.example.com/dav/`。如果还想让它位于独立主机名的根路径，先在管理设置中启用 WebDAV，并确保 Token 对该 Zone 具有 `Transform Rules: Edit`。WebDAV 主机名留空时，主 Worker Custom Domain（例如 `files.example.com`）会推导出 `dav.files.example.com`。每次运行时，工作流会把这个推导出的主机名绑定到 Worker，维护根路径到 `/dav` 的改写规则，验证 WebDAV 认证质询，并把结果记录到 D1。验证成功之前，ZPan 继续对外公布 `/dav/` 地址。如果 Worker 没有主 Custom Domain，该步骤会被跳过；如果有多个，部署会失败而不是随意选择。
+
+工作流只会自动处理推导出的 `dav.` 主机名。如果你在 **管理控制台 → 设置 → WebDAV** 中填写了其他主机名，需要自行添加对应的 Worker Custom Domain 和改写规则。详见 [WebDAV 域名](/zh-cn/docs/site-management/webdav-domain/)。
+
+## 可选：图床自定义域名
+
+部署 Token 只供 GitHub Actions 与 Wrangler 部署 ZPan 并管理其 D1、KV、R2 资源。图床自定义域名（ZPan Pro 或 Business 功能）使用另一个独立的 Token：稍后在 **管理控制台 → 设置 → 图床自定义域名** 中填写、限定单个 Zone 的服务商 Token。运行中的 ZPan 用它管理 Cloudflare for SaaS 主机名，不需要 D1 或 R2 权限。请不要复用部署 Token。详见[图床自定义域名](/zh-cn/docs/site-management/image-custom-domains/)。
 
 ## 配置对象存储
 

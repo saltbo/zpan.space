@@ -60,7 +60,7 @@ The dependable WebDAV endpoint is `https://files.example.com/dav/`. Users should
 
 ZPan can also derive a dedicated address such as `https://dav.files.example.com/` from Public URL. The proxy must internally prefix requests with `/dav` while preserving WebDAV methods, bodies, and headers including `Destination`, `Depth`, `If`, `Overwrite`, and `Lock-Token`.
 
-Cloudflare deployment can configure the transform when its token has **Transform Rules: Edit**. Other deployments configure DNS and proxying manually, then run **Settings → WebDAV → Verify domain**. Keep using `/dav/` until verification succeeds.
+Cloudflare deployment can configure the transform when its token has **Transform Rules: Edit**. Other deployments configure DNS and proxying manually, then run **Settings → WebDAV → Verify domain**. Keep using `/dav/` until verification succeeds. See [WebDAV domain](/docs/site-management/webdav-domain/) for the full procedure.
 
 ## Final verification
 

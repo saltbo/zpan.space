@@ -24,7 +24,31 @@ The workflow builds an image, writes secrets, deploys Cloud Run, and allows publ
 
 These roles are intentionally broad. For production, separate build and runtime identities, grant Secret Manager access only to the ZPan secrets, and scope deployment permissions to the project resources used by this service. Google recommends using [Secret Manager for Cloud Run secrets](https://cloud.google.com/run/docs/configuring/services/secrets).
 
-Create a JSON key for the deployment identity only if your GitHub setup does not use workload identity federation.
+Enable the APIs once before the first run; the workflow does not enable them:
+
+```sh
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
+  secretmanager.googleapis.com containerregistry.googleapis.com
+```
+
+Create the account, grant the five roles, and download a key:
+
+```sh
+gcloud iam service-accounts create zpan-deployer --display-name="ZPan Deployer"
+
+for role in roles/run.admin roles/cloudbuild.builds.editor \
+            roles/secretmanager.admin roles/iam.serviceAccountUser \
+            roles/storage.admin; do
+  gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+    --member="serviceAccount:zpan-deployer@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
+    --role="$role"
+done
+
+gcloud iam service-accounts keys create gcp-key.json \
+  --iam-account="zpan-deployer@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+```
+
+Paste the contents of `gcp-key.json` into the `GCP_SERVICE_ACCOUNT_KEY` secret and delete the local file. The workflow authenticates with this key.
 
 ## Configure GitHub Secrets
 
@@ -35,17 +59,19 @@ Add:
 | `GCP_SERVICE_ACCOUNT_KEY` | Yes | Deployment service-account JSON |
 | `GCP_PROJECT_ID` | Yes | Selects the Google Cloud project |
 | `TURSO_DATABASE_URL` | Yes | Persistent libSQL database URL |
-| `TURSO_AUTH_TOKEN` | Yes | Database authentication |
+| `TURSO_AUTH_TOKEN` | Remote Turso | Database authentication; required for remote URLs, optional for `file:` databases |
 | `BETTER_AUTH_SECRET` | No | Stable session-signing secret |
 | `BETTER_AUTH_URL` | No | Final public HTTPS origin |
 
-The workflow generates and preserves `BETTER_AUTH_SECRET` when omitted.
+The workflow generates `BETTER_AUTH_SECRET` and keeps it in Secret Manager when omitted. Back it up from the Google Cloud console before rotating it.
+
+`BETTER_AUTH_URL` is not known until Cloud Run assigns the service URL, so the first deploy omits it. After deploying, the workflow stores the real URL as the `better-auth-url` secret and attaches it to the running service with `gcloud run services update --update-secrets`. No manual step is needed. After you add a custom domain, set `BETTER_AUTH_URL` as a GitHub secret and run the workflow again; it takes priority over the generated URL.
 
 ## Deploy
 
-Open **Actions → Deploy to Google Cloud Run → Run workflow**. Choose a region close to the Turso database and primary users. Leave version empty to deploy the latest stable release.
+Open **Actions → Deploy to Google Cloud Run → Run workflow**. Choose a region close to the Turso database and primary users (the default is `us-central1`, for example `europe-west1`). Leave version empty to deploy the latest stable release.
 
-The workflow enables the required Google APIs, applies Turso migrations, stores secrets, builds the container, deploys `deploy/cloud-run/service.yaml`, grants public invoker access, and records the generated service URL.
+The workflow applies Turso migrations, stores secrets, builds the container, deploys `deploy/cloud-run/service.yaml`, grants public invoker access, and records the generated service URL.
 
 Verify:
 
@@ -69,14 +95,53 @@ Cloud Run's container filesystem and Google Cloud Storage are not implicit ZPan 
 
 ## Schedule maintenance jobs
 
-Set `REFRESH_CRON_SECRET`, then configure Cloud Scheduler to send authenticated `POST` requests:
+ZPan refreshes its license entitlement every 6 hours and syncs metered traffic every 10 minutes. Generate a secret with `openssl rand -hex 32` and set it on the service:
 
-| Interval | Endpoint |
+```sh
+gcloud run services update zpan \
+  --region <your-region> \
+  --update-env-vars REFRESH_CRON_SECRET=<your-secret>
+```
+
+Then create two [Cloud Scheduler](https://cloud.google.com/scheduler) jobs:
+
+```sh
+gcloud scheduler jobs create http zpan-license-refresh \
+  --schedule="0 */6 * * *" \
+  --uri="https://<your-cloud-run-url>/api/internal/licensing/refresh-runs" \
+  --http-method=POST \
+  --headers="Authorization=Bearer <your-secret>" \
+  --location=<your-region>
+
+gcloud scheduler jobs create http zpan-traffic-sync \
+  --schedule="*/10 * * * *" \
+  --uri="https://<your-cloud-run-url>/api/internal/traffic-sync-runs" \
+  --http-method=POST \
+  --headers="Authorization=Bearer <your-secret>" \
+  --location=<your-region>
+```
+
+The requests are:
+
+| Interval | Request |
 | --- | --- |
-| Every 6 hours | `/api/licensing/refresh-cron?secret=YOUR_SECRET` |
-| Every 10 minutes | `/api/licensing/traffic-sync-runs?secret=YOUR_SECRET` |
+| Every 6 hours | `POST /api/internal/licensing/refresh-runs` |
+| Every 10 minutes | `POST /api/internal/traffic-sync-runs` |
 
-Google documents [invoking Cloud Run on a schedule](https://cloud.google.com/run/docs/triggering/using-scheduler). ZPan's main service is public, so protect these application endpoints with the random query secret and keep scheduler configuration private.
+Send `Authorization: Bearer <REFRESH_CRON_SECRET>` with every request. If `REFRESH_CRON_SECRET` is not set on the deployment, both endpoints return `401`. Do not put the secret in a URL query string.
+
+## Cold starts, manifest, and cost
+
+`min-instances` is `0` so an idle service costs nothing, which means the first request after idle waits roughly one to three seconds for a cold start. To remove cold starts at the price of always-on billing, set `autoscaling.knative.dev/minScale` to `"1"` in `deploy/cloud-run/service.yaml` before deploying.
+
+The workflow substitutes the project ID and image tag into `deploy/cloud-run/service.yaml` and runs `gcloud run services replace`. `TURSO_AUTH_TOKEN` and `BETTER_AUTH_URL` are not in the base manifest; the workflow attaches them after deploy. To validate manifest edits:
+
+```sh
+sed "s/PROJECT_ID/YOUR_PROJECT_ID/g" deploy/cloud-run/service.yaml | \
+  gcloud run services replace - --region us-central1 --dry-run
+```
+
+A lightly used instance fits Google's free tiers (2 million Cloud Run requests, 120 Cloud Build minutes per day, 6 active Secret Manager versions) plus Turso's and R2's free plans. Each deployment triggers one Cloud Build run.
 
 ## Upgrade and troubleshoot
 

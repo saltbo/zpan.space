@@ -60,7 +60,7 @@ Site Key 可以公开，Secret Key 不可以。结束管理员会话前，先在
 
 ZPan 也可以从 Public URL 推导 `https://dav.files.example.com/` 形式的独立地址。代理需要在内部添加 `/dav` 前缀，并保留 WebDAV Method、Body 以及 `Destination`、`Depth`、`If`、`Overwrite`、`Lock-Token` 等 Header。
 
-Cloudflare 部署在 Token 具备 **Transform Rules: Edit** 时可以自动配置；其他平台手动设置 DNS 和代理，然后执行 **设置 → WebDAV → 验证域名**。验证成功前继续使用 `/dav/` 地址。
+Cloudflare 部署在 Token 具备 **Transform Rules: Edit** 时可以自动配置；其他平台手动设置 DNS 和代理，然后执行 **设置 → WebDAV → 验证域名**。验证成功前继续使用 `/dav/` 地址。完整步骤见 [WebDAV 域名](/zh-cn/docs/site-management/webdav-domain/)。
 
 ## 最终检查
 
