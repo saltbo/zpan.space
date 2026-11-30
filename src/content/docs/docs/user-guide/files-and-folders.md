@@ -15,6 +15,12 @@ Switch spaces from the space selector rather than creating duplicate top-level f
 
 Avoid simultaneous conflicting edits from multiple browser tabs or WebDAV clients. For important bulk changes, work in smaller batches and verify a sample download afterward.
 
+## Finding a file
+
+Type part of a name in the search field above the file list. Search covers every folder of the current space, not only the folder that is open, and matches file and folder names without regard to case. Each result shows the folder it is in; opening a folder result takes you to that folder and clears the search.
+
+The search is part of the page address, so reloading, going back, or sending the link to a teammate in the same space shows the same results. Trash has its own search field, which matches the names of items in Trash.
+
 ## Uploads and downloads
 
 Transfers normally move directly between the browser and object storage through short-lived signed URLs. Keep the ZPan tab open until an upload is confirmed, especially for multipart files.
