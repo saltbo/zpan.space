@@ -7,9 +7,9 @@ The **Movies** and **TV Shows** pages in the left menu show the movies and shows
 
 ## Where the posters come from
 
-A movie or show appears here only after a downloader with media scraping turned on has downloaded it. The downloader matches the download to [TMDB](https://www.themoviedb.org/), uploads it in a media-server layout, and records the movie or episode on the files it uploads. The administrator turns scraping on for each downloader; see [Downloaders](/docs/site-management/download-node-deploy/#media-scraping).
+A movie or show appears here once it is matched to a [TMDB](https://www.themoviedb.org/) title: either a downloader with media scraping turned on downloaded it, or an editor matched it by hand (see [Fixing a match](#fixing-a-match)). The downloader matches the download to TMDB, uploads it in a media-server layout, and records the movie or episode on the files it uploads. The administrator turns scraping on for each downloader; see [Downloaders](/docs/site-management/download-node-deploy/#media-scraping).
 
-Files you upload yourself, through the web or WebDAV, do not appear on these pages, even with a correct name and `.nfo` file. Only a downloader writes the metadata these pages read.
+Files you upload yourself, through the web or WebDAV, do not appear on these pages on their own, even with a correct name and `.nfo` file. Match them by hand to add them.
 
 A scraped download is uploaded under the folder the task targets:
 
@@ -39,6 +39,22 @@ Select a movie to open its sheet with the backdrop, title, year, genres, runtime
 ## TV shows
 
 Shows are listed newest first and can be searched the same way. Open a show to see its seasons, with specials first, and each episode's still, number, title, and overview. Select an episode to play it.
+
+## Fixing a match
+
+When a downloader matched the wrong title, or a video you uploaded is missing, an editor of the workspace can set the match by hand. Viewers cannot.
+
+1. Open the match from where the item shows: **Edit match** on a movie's sheet or a show's page, or **Match media** in the menu of a video or a folder in Files. A video is matched to a movie, a folder to a TV show.
+2. Find the title on [themoviedb.org](https://www.themoviedb.org/) and paste its link, such as `https://www.themoviedb.org/movie/10378`, or just its number.
+3. Enter the title, and optionally the year and overview.
+4. Pick a poster and fanart from the images in the same folder. To use a new image, upload it to that folder first.
+5. Select **Save match**.
+
+The match replaces the earlier one, whoever made it, and a later download into the same show folder keeps it. ZPan does not contact TMDB and does not write `.nfo` or image files; a media library's `library.json` picks up the new TMDB id at its next scan.
+
+When you match a show folder to a different series, its episodes stay in their seasons under the new series, without the old episode titles, overviews and stills.
+
+**Clear match** in the same dialog removes the item from Movies or TV Shows, together with a show's episodes. Its files and images stay where they are.
 
 ## Moving and copying
 
