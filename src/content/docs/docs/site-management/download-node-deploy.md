@@ -60,7 +60,7 @@ Torrents added by a Stremio addon through [StremThru](/docs/user-guide/stremthru
 | `downloader.stream.download_limit` | `ZPAN_DOWNLOADER_STREAM_DOWNLOAD_LIMIT` | Unlimited |
 | `downloader.stream.upload_limit` | `ZPAN_DOWNLOADER_STREAM_UPLOAD_LIMIT` | Unlimited |
 
-The configured engine's speed limits do not apply to the streaming engine. The official Compose files publish only the BitTorrent port, so publish the streaming port too when the streaming engine should accept incoming peers. With seeding on, a finished StremThru torrent is handed to the configured qBittorrent or Aria2 to seed within the seed limits. Aria2 checks the files already on disk instead of downloading them again. A downloader with neither keeps the files but does not seed the torrent.
+The configured engine's speed limits do not apply to the streaming engine. The official Compose files publish both the BitTorrent port and the streaming port, each for TCP and UDP. Change the streaming one with `ZPAN_DOWNLOADER_STREAM_LISTEN_PORT` (default `6882`), which sets both the host port and the port the engine listens on, and keep it reachable so the streaming engine gets incoming peers. With seeding on, a finished StremThru torrent is handed to the configured qBittorrent or Aria2 to seed within the seed limits. Aria2 checks the files already on disk instead of downloading them again. A downloader with neither keeps the files but does not seed the torrent.
 
 Every engine adds a tracker list to each torrent. By default it is fetched from `https://cf.trackerslist.com/best.txt` and refreshed every 12 hours. Set `ZPAN_DOWNLOADER_BT_TRACKER_LIST_URL` to use another list, or `ZPAN_DOWNLOADER_BT_TRACKERS`, with trackers separated by commas or new lines, to replace it.
 
