@@ -15,6 +15,12 @@ Switch spaces from the space selector rather than creating duplicate top-level f
 
 Avoid simultaneous conflicting edits from multiple browser tabs or WebDAV clients. For important bulk changes, work in smaller batches and verify a sample download afterward.
 
+## Finding a file
+
+Click the search bar at the top of any page, or press ⌘K on macOS or Ctrl+K elsewhere, and type part of a name. Files and folders are searched in every folder of the current space, not only the folder that is open, without regard to case. Each result shows the folder it is in. Choosing a result opens that folder with the item selected, and a file also opens in preview. To search another space, switch to it first.
+
+The same search finds your teams, where choosing one switches to it, and settings pages such as **Profile**, **API Keys**, or the current space's **Members**. Use the arrow keys to move between results, Enter to open one, and Esc to close the search.
+
 ## Uploads and downloads
 
 Transfers normally move directly between the browser and object storage through short-lived signed URLs. Keep the ZPan tab open until an upload is confirmed, especially for multipart files.
