@@ -57,6 +57,14 @@ Besides colors, a Pro or Business site can choose its corner radius, button shap
 
 - **Docker images no longer bundle qBittorrent.** Aria2 remains the bundled BitTorrent engine. To keep using qBittorrent, run it yourself and point the downloader at it with `ZPAN_DOWNLOADER_ENGINE=qbittorrent` and `ZPAN_DOWNLOADER_QBITTORRENT_URL`.
 - **GeoIP is now country-level.** The bundled database switched from city to country data, which makes the image much smaller; region details below the country are no longer reported.
-- **Compose files publish the streaming port** (`6882`) next to the BitTorrent port, and `ZPAN_BT_PORT` now sets both sides of the BitTorrent mapping. If you run more than one downloader on a host, update your compose file from the release.
+- **Compose files publish the streaming port** (`6882`) next to the BitTorrent port, and `ZPAN_DOWNLOADER_BT_LISTEN_PORT` now sets both sides of the BitTorrent mapping; `ZPAN_BT_PORT` is still read when it is unset. If you keep your own compose file, copy these changes into it.
+- **Upgrade your downloaders to 2.10** to use Torrents and streaming.
+
+## How to upgrade
+
+Back up first, as [Upgrade ZPan](/docs/operations/upgrading/) describes. Database migrations run when the new version starts.
+
+- **Docker:** set the image to `ghcr.io/saltbo/zpan:2.10.0` (and `ghcr.io/saltbo/zpan:2.10.0-cli` for a downloader), then run `docker compose pull && docker compose up -d`.
+- **Cloudflare Workers:** sync your fork and run **Actions → Deploy to Cloudflare Workers**; with no version selected it deploys 2.10.0. The deploy adds the new `DOWNLOAD_HUB` Durable Object.
 
 The full list of changes is in the [v2.10.0 release notes](https://github.com/saltbo/zpan/releases/tag/v2.10.0).

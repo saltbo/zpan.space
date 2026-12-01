@@ -57,6 +57,14 @@ ZPan 2.10 围绕"下载什么、看什么"展开。下载到媒体库文件夹�
 
 - **Docker 镜像不再内置 qBittorrent。**Aria2 仍是内置的 BitTorrent 引擎。如需继续使用 qBittorrent，请自行部署，并用 `ZPAN_DOWNLOADER_ENGINE=qbittorrent` 和 `ZPAN_DOWNLOADER_QBITTORRENT_URL` 让下载器连接它。
 - **GeoIP 精度降为国家级。**内置数据库从城市级换成国家级，镜像因此小了很多；国家以下的地区信息不再上报。
-- **Compose 文件会同时开放流式端口**（`6882`）和 BitTorrent 端口，`ZPAN_BT_PORT` 现在同时设置 BitTorrent 映射的两端。如果一台主机上运行多个下载器，请用本次发布中的 compose 文件更新。
+- **Compose 文件会同时开放流式端口**（`6882`）和 BitTorrent 端口，`ZPAN_DOWNLOADER_BT_LISTEN_PORT` 现在同时设置 BitTorrent 映射的两端；未设置时仍读取 `ZPAN_BT_PORT`。如果你维护自己的 compose 文件，请把这些改动同步进去。
+- **把下载器升级到 2.10** 才能使用 Torrents 和边下边播。
+
+## 如何升级
+
+先按[升级 ZPan](/zh-cn/docs/operations/upgrading/) 做好备份。新版本启动时会自动执行数据库迁移。
+
+- **Docker：**把镜像改为 `ghcr.io/saltbo/zpan:2.10.0`（下载器用 `ghcr.io/saltbo/zpan:2.10.0-cli`），然后运行 `docker compose pull && docker compose up -d`。
+- **Cloudflare Workers：**同步你的 fork，运行 **Actions → Deploy to Cloudflare Workers**；不选版本时会部署 2.10.0。这次部署会新增 `DOWNLOAD_HUB` Durable Object。
 
 完整变更见 [v2.10.0 发布说明](https://github.com/saltbo/zpan/releases/tag/v2.10.0)。
