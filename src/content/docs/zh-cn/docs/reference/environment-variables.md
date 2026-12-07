@@ -10,7 +10,7 @@ description: 查阅不同 ZPan 运行时使用的认证、数据库、端口和�
 | `BETTER_AUTH_SECRET` | 是 | 登录与派生凭据使用的稳定密钥 |
 | `BETTER_AUTH_URL` | 生产环境 | 规范公开 Origin，如 `https://drive.example.com` |
 | `PORT` | Node 可选 | HTTP 监听端口 |
-| `DATABASE_URL` | Node 可选 | SQLite 路径，默认 `./zpan.db` |
+| `DATABASE_URL` | Node 可选 | SQLite 路径；Docker 镜像中默认 `/data/zpan.db`，其他情况默认 `./.local/node/zpan.db` |
 | `TURSO_DATABASE_URL` | Turso 平台 | libSQL/Turso 数据库地址 |
 | `TURSO_AUTH_TOKEN` | 远程 Turso | 远程数据库 Token |
 | `REFRESH_CRON_SECRET` | 外部 Cron | 保护定时维护接口 |

@@ -10,7 +10,7 @@ ZPan keeps runtime and platform secrets in environment variables. Product settin
 | `BETTER_AUTH_SECRET` | Yes | Stable secret used by authentication and derived credentials |
 | `BETTER_AUTH_URL` | Production | Canonical public origin, for example `https://drive.example.com` |
 | `PORT` | Node optional | HTTP listen port; the Node default is platform dependent |
-| `DATABASE_URL` | Node optional | SQLite path; defaults to `./zpan.db` |
+| `DATABASE_URL` | Node optional | SQLite path; defaults to `/data/zpan.db` in the Docker image and `./.local/node/zpan.db` elsewhere |
 | `TURSO_DATABASE_URL` | Turso targets | libSQL/Turso database URL |
 | `TURSO_AUTH_TOKEN` | Remote Turso | Token for the remote database |
 | `REFRESH_CRON_SECRET` | External cron | Protects scheduled maintenance endpoints |

@@ -29,7 +29,7 @@ Validate health, first administrator, Public URL, migrations, bucket CORS and di
 
 The database stores accounts, settings, folder structure, permissions, quotas, shares, tasks, and object references. File bytes remain in configured object storage.
 
-- Node and Docker use SQLite at `./zpan.db` by default. Set `DATABASE_URL` to an explicit persistent path and mount it as a durable volume.
+- The Docker image keeps SQLite at `/data/zpan.db` by default; mount a durable volume at `/data`. Node outside Docker defaults to `./.local/node/zpan.db`; set `DATABASE_URL` to an explicit persistent path.
 - Node can use Turso/libSQL through `TURSO_DATABASE_URL` and, for a remote database, `TURSO_AUTH_TOKEN`.
 - Serverless targets other than the Cloudflare-native build use remote Turso/libSQL because their local filesystems are ephemeral.
 - Cloudflare deployments use the configured D1 binding.

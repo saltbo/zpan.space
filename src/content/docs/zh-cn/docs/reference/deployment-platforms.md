@@ -45,7 +45,7 @@ Vercel 使用 Node.js Runtime，而不是 Edge Runtime；S3 SDK 依赖 Node 的 
 
 数据库保存账号、设置、目录结构、权限、配额、分享、任务和对象引用，文件内容始终位于配置的对象存储中。
 
-- Node 和 Docker 默认使用 `./zpan.db` 下的 SQLite。应通过 `DATABASE_URL` 指向明确的持久化路径，并挂载为持久卷。
+- Docker 镜像默认把 SQLite 放在 `/data/zpan.db`，在 `/data` 挂载持久卷即可。Docker 之外的 Node 默认使用 `./.local/node/zpan.db`，应通过 `DATABASE_URL` 指向明确的持久化路径。
 - Node 可以通过 `TURSO_DATABASE_URL` 使用 Turso/libSQL；远程数据库同时设置 `TURSO_AUTH_TOKEN`。
 - 除 Cloudflare 原生版本外，Serverless 平台使用远程 Turso/libSQL，因为函数本地文件系统不持久。
 - Cloudflare 部署使用配置文件声明的 D1 Binding。
