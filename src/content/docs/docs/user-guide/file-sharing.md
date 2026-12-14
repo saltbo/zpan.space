@@ -29,4 +29,4 @@ So that a preview cannot stand in for unlimited downloads, a share with a downlo
 
 Revoking a share stops future authorization but does not recall a file already downloaded or a direct response cached elsewhere. Treat direct links as easier to automate and harder to contain.
 
-Review active links under Shares, remove expired delivery links, and investigate unexpected view or download activity. Revoking a share never deletes the source file.
+Review links under Shares, remove expired or **Limit reached** delivery links, and investigate unexpected view or download activity. Revoking a share never deletes the source file.
