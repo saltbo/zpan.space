@@ -19,6 +19,12 @@ Use a **landing share** for people. It presents file information and supports pa
 
 Folder shares preserve ZPan's folder model rather than publishing raw object keys. Test nested navigation and at least one download.
 
+## How the download limit counts
+
+Only an actual download counts against a download limit: **Download file** on a file share, or downloading a file from a shared folder. Opening or reloading the landing page, and the preview shown on it, do not. Once a share has used up its downloads, its page shows **Download Limit Reached** and no longer previews the file.
+
+So that a preview cannot stand in for unlimited downloads, a share with a download limit serves at most ten previews for each download it allows; a limit of 1 allows ten previews. After that, the page asks the visitor to download the file instead. A share without a download limit previews without a cap. A direct link has no page, so every request to it is a download.
+
 ## Understand revocation
 
 Revoking a share stops future authorization but does not recall a file already downloaded or a direct response cached elsewhere. Treat direct links as easier to automate and harder to contain.
