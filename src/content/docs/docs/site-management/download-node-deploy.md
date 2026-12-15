@@ -24,6 +24,15 @@ docker compose logs -f downloader
 
 The settings below can go in the node's `config.yaml` under `downloader:`, or in environment variables named after the key with a `ZPAN_` prefix, dots as underscores, and capitals: `downloader.scrape.enabled` becomes `ZPAN_DOWNLOADER_SCRAPE_ENABLED`.
 
+### Install with Homebrew
+
+Once a ZPan release is published to the Homebrew tap, install the standalone `zpan` CLI on macOS or Linux (Intel or ARM):
+
+```sh
+brew install saltbo/tap/zpan
+zpan --version
+```
+
 ## Media scraping
 
 With scraping on, a downloader matches each finished download to TMDB on the machine that holds the files, then uploads a movie as `Title (Year)/` and episodes as `Show (Year)/Season NN/`, with Kodi and Jellyfin `.nfo`, poster, and fanart files next to the videos. Scraped titles appear on the [Movies and TV Shows](/docs/user-guide/movies-and-shows/) pages. Scraping is off by default and applies to every task the node runs; a task without a video is left alone.

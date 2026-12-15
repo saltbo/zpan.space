@@ -24,6 +24,15 @@ docker compose logs -f downloader
 
 下面的配置可以写在节点 `config.yaml` 的 `downloader:` 下，也可以用环境变量设置：在配置项前加 `ZPAN_`，把点换成下划线并全部大写，例如 `downloader.scrape.enabled` 对应 `ZPAN_DOWNLOADER_SCRAPE_ENABLED`。
 
+### 使用 Homebrew 安装
+
+ZPan 版本发布到 Homebrew tap 后，可以在 macOS 或 Linux（Intel 或 ARM）上安装独立的 `zpan` 命令行工具：
+
+```sh
+brew install saltbo/tap/zpan
+zpan --version
+```
+
 ## 媒体刮削
 
 开启刮削后，下载器会在保存文件的机器上把每个完成的下载与 TMDB 匹配，然后把电影上传为 `Title (Year)/`、把剧集上传为 `Show (Year)/Season NN/`，并在视频旁放置 Kodi 和 Jellyfin 使用的 `.nfo`、海报和背景图。刮削过的内容会出现在[电影与电视剧](/zh-cn/docs/user-guide/movies-and-shows/)页面。刮削默认关闭，开启后作用于该节点运行的所有任务；不含视频的任务不受影响。
