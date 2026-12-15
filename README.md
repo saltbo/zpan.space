@@ -13,6 +13,8 @@ pnpm dev
 
 The local site runs at `http://localhost:4321`.
 
+`pnpm install` activates the pre-commit hook, which runs `bstack-lint` (requires `uvx`) and `pnpm check`.
+
 ## Content
 
 - Product pages: `src/pages/` and `src/components/`
