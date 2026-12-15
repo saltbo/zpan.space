@@ -69,7 +69,7 @@ ZPan 对接的是 S3 兼容 API。Google Cloud Storage 本身不能直接替代 
 - 用于第三方登录的 OAuth 或 OIDC 应用凭证。
 - 需要独立域名访问时使用的 WebDAV Hostname。
 - 用于执行远程下载任务的一台或多台可访问主机。
-- 激活 Pro 或 Business 功能时使用的 ZPan Cloud 账号。
+- 激活 Pro 功能时使用的 ZPan Cloud 账号。
 
 应先跑通登录、存储、上传和下载，再逐项启用可选服务。这样出现问题时，可以明确是哪个边界没有配置正确。
 

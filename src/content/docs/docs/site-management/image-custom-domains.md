@@ -3,7 +3,7 @@ title: Image custom domains
 description: Let workspaces serve hosted images from their own domains with Cloudflare for SaaS or a self-managed proxy.
 ---
 
-Image custom domains let a workspace serve its hosted images from a domain it owns, such as `img.example.com`. The feature requires a ZPan Pro or Business license. A site administrator selects and tests one instance-wide provider; workspace owners can bind domains only after the provider reports **Ready**.
+Image custom domains let a workspace serve its hosted images from a domain it owns, such as `img.example.com`. The feature requires a ZPan Pro license. A site administrator selects and tests one instance-wide provider; workspace owners can bind domains only after the provider reports **Ready**.
 
 Configure it under **Admin Console → Settings → Image custom domains**. Choose the provider that matches how your instance is served:
 

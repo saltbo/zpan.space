@@ -69,7 +69,7 @@ The basic file path does not require every integration. Prepare these only when 
 - OAuth or OIDC application credentials for third-party login.
 - A separate WebDAV hostname when you want dedicated-domain access.
 - One or more reachable downloader hosts for remote-download tasks.
-- A ZPan Cloud account when activating Pro or Business features.
+- A ZPan Cloud account when activating Pro features.
 
 Enable optional services after sign-in, storage, upload, and download work. This keeps failures isolated to one boundary at a time.
 

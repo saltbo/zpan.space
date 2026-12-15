@@ -86,4 +86,4 @@ On Wayland, replace `xclip -selection clipboard` with `wl-copy`. Keep the key ou
 
 ## Use your own image domain
 
-On a ZPan Pro or Business license, workspace owners can serve images from their own domain after the administrator configures a provider. See [Image custom domains](/docs/site-management/image-custom-domains/).
+With a ZPan Pro license, workspace owners can serve images from their own domain after the administrator configures a provider. See [Image custom domains](/docs/site-management/image-custom-domains/).

@@ -1,19 +1,17 @@
 ---
-title: "Community、Pro 与 Business"
-description: 对比 ZPan Community、Pro 和 Business 自托管版本，以及许可证解锁的能力。
+title: "Community 与 Pro"
+description: 对比 ZPan 自托管的 Community 和 Pro 版本，以及 Pro 许可证解锁的功能。
 ---
 
-ZPan Community 可以自行部署。Pro 和 Business 授权会在同一个实例上解锁商业能力；购买授权不会把文件迁移到某个 ZPan 托管服务。
-
-![管理控制台中的授权版本对比](/images/docs/admin-licensing.png)
+ZPan Community 支持免费自托管。Pro 许可证会在同一实例上解锁更多功能，文件仍保存在自己的基础设施中。
 
 ## 选择版本
 
 **Community** 提供核心文件管理、分享、图床、邀请，以及有限数量的登录服务商、团队、存储和下载节点，适合个人和小型私有群体。
 
-**Pro** 面向更大的私有部署，解除常见资源数量限制，并增加自定义品牌、开放注册、审计日志，以及支持闪传的[种子](/zh-cn/docs/user-guide/torrents/)和供 Stremio 插件使用的 [StremThru](/zh-cn/docs/user-guide/stremthru/) API 等能力。
+**Pro** 解除常见资源数量限制，并增加自定义品牌、开放注册、审计日志，以及支持闪传的[种子](/zh-cn/docs/user-guide/torrents/)和供 Stremio 插件使用的 [StremThru](/zh-cn/docs/user-guide/stremthru/) API 等功能。
 
-**Business** 面向把存储作为服务运营的场景，包含 Pro 能力，并增加售卖存储与流量权益、站点公告等商业控制。
+站点商店是独立的 ZPan Cloud 服务。自托管实例需要有效的 Pro 许可证，站点所有者还需要站点商店服务额度。原有 Business 许可证已转为 Pro，原持有者获得了一个站点商店的永久额度。
 
 下载器中的媒体刮削和[电影与电视剧](/zh-cn/docs/user-guide/movies-and-shows/)页面在所有版本中都可用。
 

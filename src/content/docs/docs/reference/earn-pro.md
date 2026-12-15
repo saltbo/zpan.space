@@ -29,7 +29,7 @@ Star [`saltbo/zpan`](https://github.com/saltbo/zpan) and keep the star. The long
 | 180 days or more | 14 days |
 | 365 days or more | 30 days |
 
-Only stars added on or after June 1, 2026 count, and the star has to still be on when you claim, because removing it resets the offer. Accounts that already own Pro or Business do not see this offer.
+Only stars added on or after June 1, 2026 count, and the star has to still be on when you claim, because removing it resets the offer. Accounts that already own Pro do not see this offer.
 
 ## Claim a gift
 
