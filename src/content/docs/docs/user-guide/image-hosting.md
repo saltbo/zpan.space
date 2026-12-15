@@ -12,17 +12,24 @@ Image hosting uses the same S3 backend as ZPan while adding path templates, publ
 1. Confirm the administrator's storage connection test passes.
 2. Choose the storage backend and a stable path template.
 3. Configure a public or custom delivery domain when required; see [Image custom domains](/docs/site-management/image-custom-domains/) for your own domain.
-4. Create one API key per tool or device and copy it immediately; plaintext is shown once.
+4. [Create a separate API key](#create-or-revoke-an-uploader-key) for each tool or device.
 
-Open the Tool Integration panel to generate configuration for PicGo/PicList, uPic, or ShareX; Flameshot uses a short script (see below). The pasted key is used in the browser to generate output and is not persisted by the panel.
+Open the **Tool Integration** panel to generate configuration for PicGo/PicList, uPic, or ShareX. Flameshot uses a short script (see below).
 
 Upload one disposable image and verify the returned URL, `Content-Type`, caching, gallery entry, and deletion. Path-template changes affect new uploads only, so settle the naming strategy before publishing many links.
 
-Referer allowlists reduce casual hotlinking but are not authentication. Do not publish private images through a public image-hosting URL. Revoke individual keys when a device is lost or an integration is retired.
+Referer allowlists reduce casual hotlinking but are not authentication. Do not publish private images through a public image-hosting URL.
+
+## Create or revoke an uploader key
+
+Open your account menu and choose **Settings → API Keys**. You can reach the same page from your workspace's **Image Hosting** settings by choosing **Manage API Keys** in the **Tool Integration** panel.
+
+- To create a key, click **Create Key**, choose **Image Hosting** as the **Template**, and select the **Workspace** you want to upload to. This template grants `images:upload` for that workspace. Copy and save the key as soon as it appears. ZPan shows it only once.
+- To revoke a key when a device is lost or an integration is retired, return to **API Keys**, find the key, and choose **Revoke**, then confirm. Clients using that key stop working immediately.
 
 ## Connect an uploader
 
-The Tool Integration panel builds each configuration in your browser from the API key you paste, so the key is never persisted or sent to the server. Create the key under **Settings → Image Hosting → API Keys** and save it at once, because it is shown only once. Every tool posts a multipart `file` field to `https://<your-zpan-host>/api/image-hosting/images` with the header `Authorization: Bearer <your-key>`, and reads the image URL from `data.url` in the JSON response. An optional `path` form field sets the storage path, for example `2026/11/screenshot.png`; otherwise ZPan derives one from the file name.
+The **Tool Integration** panel builds each configuration in your browser from the API key you paste, so the key is never persisted or sent to the server. Every tool posts a multipart `file` field to `https://<your-zpan-host>/api/image-hosting/images` with the header `Authorization: Bearer <your-key>`, and reads the image URL from `data.url` in the JSON response. An optional `path` form field sets the storage path, for example `2026/11/screenshot.png`; otherwise ZPan derives one from the file name.
 
 ### PicGo and PicList
 
@@ -82,7 +89,7 @@ curl -H "Authorization: Bearer $IHOST_KEY" \
   | jq -r '.data.url' | xclip -selection clipboard
 ```
 
-On Wayland, replace `xclip -selection clipboard` with `wl-copy`. Keep the key out of version control, and revoke it under **Settings → Image Hosting → API Keys** when a device is lost.
+On Wayland, replace `xclip -selection clipboard` with `wl-copy`. Keep the key out of version control and [revoke it](#create-or-revoke-an-uploader-key) if you lose the device.
 
 ## Use your own image domain
 
