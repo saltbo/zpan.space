@@ -3,7 +3,7 @@ title: "Torrents administration"
 description: Review every torrent stored on the instance, evict torrents nobody holds, and set how long unheld torrents stay and how much space they may take.
 ---
 
-ZPan stores each torrent once for the whole instance and gives it to workspaces by instant transfer. **Admin Console → Torrents** lists every stored torrent and sets the rules that clean them up. Torrents is a Pro and Business feature; see [Torrents](/docs/user-guide/torrents/) for what users see.
+ZPan stores each torrent once for the whole instance and gives it to workspaces by instant transfer. **Admin Console → Torrents** lists every stored torrent and sets the rules that clean them up. Torrents is a Pro feature; see [Torrents](/docs/user-guide/torrents/) for what users see.
 
 ## Stored torrents
 

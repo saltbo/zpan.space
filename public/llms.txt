@@ -10,7 +10,7 @@ ZPan supports file and folder management, controlled public sharing, image hosti
 - [Hosted cloud drive](https://zpan.space/cloud-drive/): Use ZPan without deploying a server
 - [Self-hosted cloud drive](https://zpan.space/self-hosted-cloud-drive/): Run ZPan on your own infrastructure
 - [Documentation](https://zpan.space/docs/): Deployment, configuration, user, and operations guides
-- [Pricing and editions](https://zpan.space/pricing/): Community, Pro, and Business
+- [Pricing and editions](https://zpan.space/pricing/): Community and Pro
 - [GitHub repository](https://github.com/saltbo/zpan): Source code and releases
 
 ## Storage and deployment

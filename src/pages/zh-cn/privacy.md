@@ -10,7 +10,7 @@ updatedAt: 2026-11-23
 
 - **zpan.space**：官方网站、文档与博客。
 - **ZPan Drive**（[drive.zpan.space](https://drive.zpan.space)）：官方托管的在线云盘。
-- **ZPan Cloud**（[cloud.zpan.space](https://cloud.zpan.space)）：ZPan Pro 与 Business 的账户、授权、订阅和账单服务。
+- **ZPan Cloud**（[cloud.zpan.space](https://cloud.zpan.space)）：账户、Pro 授权、云服务订阅和账单服务。
 
 ZPan 同时也是任何人都可以部署的开源软件。**如果你使用的是他人运营的 ZPan 实例，你的数据由该运营者控制，并适用其自己的隐私政策。** 我们无法访问自托管实例的文件、账户或数据库。自托管实例发送给我们的数据仅限于[自托管实例](#自托管实例)一节所述内容。
 
@@ -73,7 +73,7 @@ ZPan 对从 Google API 获得的信息的使用和转让，遵守 [Google API �
 
 自托管 ZPan 实例会在部署后以及大约每 12 小时向 `e.zpan.space` 发送一次实例级心跳。内容包括随机生成的实例 ID、实例显示名称与公开地址、ZPan 版本、运行时与部署平台，以及基础操作系统信息。服务器 IP 地址会被用于推断大致地理位置，运营者可以通过设置 `ZPAN_TELEMETRY_ALLOW_IP=false` 关闭。心跳**不包含**任何用户账户、邮箱地址、文件名或文件内容。我们用它了解各版本和平台的实例数量。
 
-当自托管实例为使用 Pro 或 Business 功能而绑定 ZPan Cloud 时，ZPan Cloud 还会保存绑定关系、实例 ID 和授权状态，以便校验权益。
+当自托管实例为使用授权功能而绑定 ZPan Cloud 时，ZPan Cloud 还会保存绑定关系、实例 ID 和授权状态，以便校验权益。
 
 ## 数据保留
 

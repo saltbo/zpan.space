@@ -86,4 +86,4 @@ curl -H "Authorization: Bearer $IHOST_KEY" \
 
 ## 使用自己的图片域名
 
-在 ZPan Pro 或 Business 授权下，管理员配置好服务商后，工作区所有者可以用自己的域名提供图片。详见[图床自定义域名](/zh-cn/docs/site-management/image-custom-domains/)。
+使用 ZPan Pro 授权时，管理员配置好服务商后，工作区所有者可以用自己的域名提供图片。详见[图床自定义域名](/zh-cn/docs/site-management/image-custom-domains/)。

@@ -10,7 +10,7 @@ This Privacy Policy explains how ZPan ("ZPan", "we", "us", or "our") handles inf
 
 - **zpan.space**: the official website, documentation, and blog.
 - **ZPan Drive** at [drive.zpan.space](https://drive.zpan.space): the official hosted cloud drive.
-- **ZPan Cloud** at [cloud.zpan.space](https://cloud.zpan.space): accounts, licenses, subscriptions, and billing for ZPan Pro and Business.
+- **ZPan Cloud** at [cloud.zpan.space](https://cloud.zpan.space): accounts, Pro licenses, cloud service subscriptions, and billing.
 
 ZPan is also open-source software that anyone can deploy. **If you use a ZPan instance that someone else operates, that operator controls your data and their own privacy policy applies.** We have no access to the files, accounts, or databases of self-hosted instances. The only data a self-hosted instance sends us is described in [Self-hosted instances](#self-hosted-instances).
 
@@ -73,7 +73,7 @@ We share information only in these cases:
 
 Self-hosted ZPan instances send an instance-level heartbeat to `e.zpan.space` after deployment and roughly every 12 hours. It contains a random instance ID, the instance's display name and public URL, the ZPan version, the runtime and deployment platform, and basic operating system information. The server's IP address is used to derive an approximate location; operators can turn this off by setting `ZPAN_TELEMETRY_ALLOW_IP=false`. The heartbeat does **not** contain any user accounts, email addresses, file names, or file content. We use it to understand how many instances run which versions and platforms.
 
-When a self-hosted instance is bound to ZPan Cloud for Pro or Business features, ZPan Cloud also stores the binding, the instance ID, and license status so that entitlements can be verified.
+When a self-hosted instance is bound to ZPan Cloud for licensed features, ZPan Cloud also stores the binding, the instance ID, and license status so that entitlements can be verified.
 
 ## Data retention
 

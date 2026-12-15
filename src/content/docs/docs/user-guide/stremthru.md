@@ -5,7 +5,7 @@ description: Connect MediaFusion or another StremThru-compatible Stremio addon t
 
 ZPan serves the StremThru Store API, so a Stremio addon that supports StremThru can use a ZPan workspace as its Debrid store. The addon searches for torrents itself. ZPan tells it which ones are already on the instance, downloads the others, and hands out playback links to the files.
 
-StremThru requires a Pro or Business license, like [Torrents](/docs/user-guide/torrents/).
+StremThru requires a Pro license, like [Torrents](/docs/user-guide/torrents/).
 
 ## Find the address
 

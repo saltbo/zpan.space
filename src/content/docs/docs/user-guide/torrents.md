@@ -5,7 +5,7 @@ description: Hold torrents in a workspace's Torrents list, get torrents already 
 
 ZPan stores each torrent once for the whole instance. Every workspace has a **Torrents** list in the left menu, next to **My Files**, that shows the torrents it holds. When a torrent is already on the instance, a workspace gets it at once by **instant transfer**: no second download and no copied bytes.
 
-Torrents is a Pro and Business feature for self-hosted instances. Without a license that includes it, the workspace's StremThru tab and **Admin Console → Torrents** show an upgrade prompt instead.
+Torrents is a Pro feature for self-hosted instances. Without a license that includes it, the workspace's StremThru tab and **Admin Console → Torrents** show an upgrade prompt instead.
 
 ## How a torrent gets into the list
 

@@ -5,7 +5,7 @@ description: 把 MediaFusion 或其他兼容 StremThru 的 Stremio 插件连接�
 
 ZPan 提供 StremThru Store API，因此支持 StremThru 的 Stremio 插件可以把 ZPan 工作空间当作 Debrid 存储使用。插件自己搜索种子；ZPan 告诉它哪些种子已在实例上，下载其余种子，并签发文件的播放链接。
 
-StremThru 与[种子](/zh-cn/docs/user-guide/torrents/)一样，需要专业版或商业版授权。
+StremThru 与[种子](/zh-cn/docs/user-guide/torrents/)一样，需要 Pro 授权。
 
 ## 找到地址
 

@@ -48,7 +48,7 @@ The workflow automates only the derived `dav.` hostname. For a different hostnam
 
 ## Optional: image custom domains
 
-The deployment token is used only by GitHub Actions and Wrangler to deploy ZPan and manage its D1, KV, and R2 resources. Image custom domains (a ZPan Pro or Business feature) use a second, separate token: a zone-scoped provider token you enter later in **Admin Console → Settings → Image custom domains**. A running ZPan uses it to manage Cloudflare for SaaS hostnames, and it needs no D1 or R2 permissions. Do not reuse the deployment token for it. See [Image custom domains](/docs/site-management/image-custom-domains/).
+The deployment token is used only by GitHub Actions and Wrangler to deploy ZPan and manage its D1, KV, and R2 resources. Image custom domains (a ZPan Pro feature) use a second, separate token: a zone-scoped provider token you enter later in **Admin Console → Settings → Image custom domains**. A running ZPan uses it to manage Cloudflare for SaaS hostnames, and it needs no D1 or R2 permissions. Do not reuse the deployment token for it. See [Image custom domains](/docs/site-management/image-custom-domains/).
 
 ## Add file storage
 

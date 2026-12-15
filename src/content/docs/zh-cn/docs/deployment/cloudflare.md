@@ -61,7 +61,7 @@ WebDAV 默认位于 `https://files.example.com/dav/`。如果还想让它位于�
 
 ## 可选：图床自定义域名
 
-部署 Token 只供 GitHub Actions 与 Wrangler 部署 ZPan 并管理其 D1、KV、R2 资源。图床自定义域名（ZPan Pro 或 Business 功能）使用另一个独立的 Token：稍后在 **管理控制台 → 设置 → 图床自定义域名** 中填写、限定单个 Zone 的服务商 Token。运行中的 ZPan 用它管理 Cloudflare for SaaS 主机名，不需要 D1 或 R2 权限。请不要复用部署 Token。详见[图床自定义域名](/zh-cn/docs/site-management/image-custom-domains/)。
+部署 Token 只供 GitHub Actions 与 Wrangler 部署 ZPan 并管理其 D1、KV、R2 资源。图床自定义域名（ZPan Pro 功能）使用另一个独立的 Token：稍后在 **管理控制台 → 设置 → 图床自定义域名** 中填写、限定单个 Zone 的服务商 Token。运行中的 ZPan 用它管理 Cloudflare for SaaS 主机名，不需要 D1 或 R2 权限。请不要复用部署 Token。详见[图床自定义域名](/zh-cn/docs/site-management/image-custom-domains/)。
 
 ## 配置对象存储
 

@@ -52,7 +52,7 @@ const en: SeoPage[] = [
 			{ title: 'Need full control?', text: 'Deploy the Community edition and connect your own S3-compatible storage.', href: '/self-hosted-cloud-drive/', label: 'Explore self-hosting' },
 		],
 		faq: [
-			{ question: 'Do I need a server to use ZPan Drive?', answer: 'No. ZPan Drive is hosted and ready to use. A server is only required if you choose the self-hosted Community, Pro, or Business edition.' },
+			{ question: 'Do I need a server to use ZPan Drive?', answer: 'No. ZPan Drive is hosted and ready to use. A server is only required if you choose to self-host Community or Pro.' },
 			{ question: 'Can I share files with people who do not have an account?', answer: 'Yes. You can create public sharing pages or direct links and optionally protect them with passwords, expiration times, and download limits.' },
 			{ question: 'Can I access ZPan from desktop file managers?', answer: 'Yes. ZPan provides WebDAV access for compatible operating systems and clients. Use a separate app password for each device.' },
 			{ question: 'Can I move from hosted ZPan to self-hosting?', answer: 'ZPan is designed around portable, S3-compatible storage. The exact migration plan depends on the source account and target deployment, but self-hosting remains an available path rather than a separate product.' },
@@ -90,7 +90,7 @@ const en: SeoPage[] = [
 			{ title: 'Choose production hosting', text: 'Compare supported runtimes and their operational tradeoffs.', href: '/docs/reference/deployment-platforms/', label: 'Compare platforms' },
 		],
 		faq: [
-			{ question: 'Is ZPan free to self-host?', answer: 'Yes. ZPan Community is free and open source under AGPL-3.0. Pro and Business licenses add operational, branding, governance, and commercial capabilities.' },
+			{ question: 'Is ZPan free to self-host?', answer: 'Yes. ZPan Community is free and open source under AGPL-3.0. A Pro license adds features such as open registration, custom branding, and audit logs.' },
 			{ question: 'Does ZPan store files on the application server?', answer: 'Normally no. ZPan signs authorized operations and the browser transfers file bytes directly to and from S3-compatible object storage.' },
 			{ question: 'Can ZPan run on a NAS or home server?', answer: 'Yes. The Docker deployment is suitable for Linux servers, NAS environments that support containers, and homelabs behind an HTTPS reverse proxy.' },
 			{ question: 'Which object-storage services are supported?', answer: 'ZPan works with S3-compatible storage. Common choices include AWS S3, Cloudflare R2, Backblaze B2, Tigris, MinIO, and RustFS, subject to correct endpoint, permission, and CORS configuration.' },
@@ -321,7 +321,7 @@ const zh: SeoPage[] = [
 			{ title: '需要完全控制？', text: '部署免费的 Community，并连接自己的 S3 兼容存储。', href: '/self-hosted-cloud-drive/', label: '了解自托管' },
 		],
 		faq: [
-			{ question: '使用 ZPan Drive 需要自己的服务器吗？', answer: '不需要。ZPan Drive 已经托管并可以直接使用。只有选择 Community、Pro 或 Business 自托管版本时才需要准备基础设施。' },
+			{ question: '使用 ZPan Drive 需要自己的服务器吗？', answer: '不需要。ZPan Drive 已经托管并可以直接使用。选择自托管 Community 或 Pro 时才需要准备基础设施。' },
 			{ question: '可以分享给没有账号的人吗？', answer: '可以。你可以创建公开分享页或直链，并按需要设置密码、有效期和下载次数限制。' },
 			{ question: '可以在电脑文件管理器里访问吗？', answer: '可以。ZPan 提供 WebDAV，可连接兼容的操作系统和客户端。建议为每台设备创建独立的 App Password。' },
 			{ question: '以后可以改成自托管吗？', answer: '可以把自托管作为后续路径。ZPan 基于 S3 兼容存储设计，实际迁移方式取决于托管账号和目标实例的数据情况。' },
@@ -359,7 +359,7 @@ const zh: SeoPage[] = [
 			{ title: '选择生产平台', text: '比较不同运行平台的数据库、任务和运维条件。', href: '/docs/reference/deployment-platforms/', label: '比较部署平台' },
 		],
 		faq: [
-			{ question: 'ZPan 可以免费自建吗？', answer: '可以。ZPan Community 基于 AGPL-3.0 免费开源。Pro 和 Business 主要增加品牌、治理、公开运营和商业能力。' },
+			{ question: 'ZPan 可以免费自建吗？', answer: '可以。ZPan Community 基于 AGPL-3.0 免费开源。Pro 许可证增加开放注册、自定义品牌和审计日志等功能。' },
 			{ question: '文件会存到 ZPan 应用服务器吗？', answer: '通常不会。ZPan 负责授权和签名，浏览器通过预签名 URL 与 S3 兼容对象存储直接传输文件。' },
 			{ question: '可以部署在 NAS 或家庭服务器吗？', answer: '可以。Docker 版本适合支持容器的 Linux 服务器、NAS 和 Homelab，生产环境建议配置 HTTPS 域名和反向代理。' },
 			{ question: '支持哪些对象存储？', answer: 'ZPan 支持 S3 兼容对象存储，常见选择包括 AWS S3、Cloudflare R2、Backblaze B2、Tigris、MinIO 和 RustFS。' },
@@ -545,7 +545,7 @@ const zh: SeoPage[] = [
 		stepsTitle: '用真实条件完成选型',
 		steps: [
 			{ title: '了解产品边界', text: '查看 ZPan 主动选择包含和不包含的能力，以及产品级对比。', href: '/docs/', label: '了解 ZPan 是什么' },
-			{ title: '区分免费与商业能力', text: '把核心文件功能和可选的治理、运营功能分开比较。', href: '/docs/reference/editions/', label: '比较 ZPan 版本' },
+			{ title: '比较 Community 与 Pro', text: '把核心文件功能和可选的治理、运营功能分开比较。', href: '/docs/reference/editions/', label: '比较 ZPan 版本' },
 			{ title: '运行真实工作流', text: '本地部署、上传文件、创建分享并测试恢复，再做长期决定。', href: '/docs/getting-started/quick-start/', label: '开始本地体验' },
 		],
 		faq: [

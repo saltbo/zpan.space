@@ -8,6 +8,7 @@
     "build": "astro build",
     "build:og": "node scripts/build-og-images.mjs",
     "check:seo": "node scripts/check-seo-output.mjs",
+    "test:e2e": "node --test scripts/pricing-output.test.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "deploy": "pnpm build && wrangler deploy",
